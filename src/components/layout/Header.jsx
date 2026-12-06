@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { APP_NAME } from '../../lib/config.js'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { useCart } from '../../context/CartContext.jsx'
+
+export default function Header() {
+  const [open, setOpen] = useState(false)
+  const { user, role, signOut } = useAuth()
+  const { count } = useCart()
+  const navigate = useNavigate()
+  const close = () => setOpen(false)
+
+  async function logout() {
+    close()
+    await signOut()
+    navigate('/', { replace: true })
+  }
+
+  return (
+    <header className="site-header">
+      <div className="container header-row">
+        <Link to="/" className="brand" onClick={close}>
+          <span className="brand-mark">F</span>
+          {APP_NAME}
+        </Link>
+
+        <div className="header-right">
+          {user && role !== 'admin' && (
+            <Link to="/cart" className="cart-link" onClick={close} aria-label={`Cart, ${count} items`}>
+              🛒{count > 0 && <span className="cart-count">{count}</span>}
+            </Link>
+          )}
+          <button className="menu-toggle" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            {open ? '✕' : '☰'}
+          </button>
+        </div>
+
+        <nav className={`nav ${open ? 'nav-open' : ''}`}>
+          <NavLink to="/shop" onClick={close}>Shop</NavLink>
+          {!user && (
+            <>
+              <NavLink to="/sell" onClick={close}>Sell on FrankMarket</NavLink>
+              <NavLink to="/login" onClick={close}>Log in</NavLink>
+              <Link to="/register" className="btn btn-primary btn-sm" onClick={close}>Sign up</Link>
+            </>
+          )}
+          {role === 'customer' && <NavLink to="/orders" onClick={close}>My orders</NavLink>}
+          {role === 'seller' && (
+            <>
+              <NavLink to="/seller" onClick={close}>Seller dashboard</NavLink>
+              <NavLink to="/orders" onClick={close}>My purchases</NavLink>
+            </>
+          )}
+          {role === 'admin' && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
+          {user && <NavLink to="/account" onClick={close}>Account</NavLink>}
+          {user && <button className="btn btn-outline btn-sm" onClick={logout}>Log out</button>}
+        </nav>
+      </div>
+    </header>
+  )
+}

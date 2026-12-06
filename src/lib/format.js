@@ -1,0 +1,93 @@
+import { PAYMENT_METHODS } from './config.js'
+
+export function formatMoney(amount, currency = 'NGN') {
+  const n = Number(amount)
+  if (!Number.isFinite(n)) return ''
+  try {
+    return new Intl.NumberFormat('en-NG', {
+      style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 2,
+    }).format(n)
+  } catch {
+    return `${currency} ${n}`
+  }
+}
+
+export function formatDate(value) {
+  if (!value) return ''
+  return new Date(value).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+// Turn a phone number typed by a person into WhatsApp's international digits-only format.
+// A leading 0 is treated as a Nigerian number (234...). Numbers already starting with a country
+// code are kept as they are.
+export function normalizePhone(input) {
+  let d = String(input || '').replace(/\D/g, '')
+  if (d.startsWith('00')) d = d.slice(2)
+  else if (d.startsWith('0')) d = '234' + d.slice(1)
+  return d
+}
+
+export const isValidWhatsapp = (digits) => /^[0-9]{8,15}$/.test(digits)
+
+export function whatsappLink(number, text) {
+  const q = text ? `?text=${encodeURIComponent(text)}` : ''
+  return `https://wa.me/${String(number).replace(/\D/g, '')}${q}`
+}
+
+export function buildOrderMessage(o) {
+  const lines = (o.items || []).map(
+    (i) => `- ${i.quantity} x ${i.name} (${formatMoney(i.unit_price, o.currency)} each)`,
+  )
+  return [
+    `Hello ${o.seller_name}, I placed order #${o.order_number} on FrankMarket.`,
+    '',
+    ...lines,
+    '',
+    `Total: ${formatMoney(o.total, o.currency)}`,
+    `Payment: ${PAYMENT_METHODS[o.payment_method] || o.payment_method}`,
+    `Deliver to: ${o.delivery_name}, ${o.delivery_phone}, ${o.delivery_address}`,
+  ].join('\n')
+}
+
+// Convert technical database/auth errors into messages a shopper or seller can act on.
+export function friendlyError(err) {
+  const msg = String(err?.message || err || '')
+  const after = (prefix) => msg.split(prefix)[1]?.replace(/^:\s*/, '').trim()
+  if (msg.includes('insufficient_stock')) return `Not enough stock for "${after('insufficient_stock')}". Lower the quantity in your cart.`
+  if (msg.includes('product_unavailable')) return `"${after('product_unavailable')}" is no longer available. Remove it from your cart.`
+  if (msg.includes('own_product')) return 'You cannot buy your own product.'
+  if (msg.includes('cart_empty')) return 'Your cart is empty.'
+  if (msg.includes('delivery_details_required')) return 'Please fill in your name, phone number and delivery address.'
+  if (msg.includes('mixed_currency')) return 'Items in one order must use the same currency.'
+  if (msg.includes('product_limit_reached')) return 'You have reached the product limit of your plan. Hide a product or upgrade your plan.'
+  if (msg.includes('image_limit_reached')) return 'A product can have at most 6 images.'
+  if (msg.includes('invalid_status_change')) return 'That status change is not allowed for this order.'
+  if (msg.includes('order_not_cancellable')) return 'This order can no longer be cancelled.'
+  if (msg.includes('plan_requests_one_pending')) return 'You already have a pending upgrade request.'
+  if (msg.includes('Invalid login credentials')) return 'Wrong email or password.'
+  if (msg.includes('Email not confirmed')) return 'Please confirm your email first. Check your inbox for the link.'
+  if (msg.includes('User already registered')) return 'An account with this email already exists. Try logging in.'
+  if (msg.includes('invalid_whatsapp_number')) return 'Enter a valid WhatsApp number.'
+  if (msg.includes('Password should be')) return 'Choose a longer password (at least 8 characters).'
+  if (msg.includes('row-level security') || msg.includes('permission denied') || msg.includes('forbidden')) {
+    return 'You are not allowed to do that.'
+  }
+  if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) return 'Cannot reach the server. Check your internet connection and try again.'
+  if (msg.includes('duplicate key')) return 'That already exists.'
+  return msg || 'Something went wrong. Please try again.'
+}
+
+// Shrink a photo in the browser before upload (phone photos are huge). Returns a JPEG Blob.
+export async function resizeImage(file, maxSide = 1600, quality = 0.85) {
+  if (!/^image\//.test(file.type)) throw new Error('Please choose an image file.')
+  const bitmap = await createImageBitmap(file).catch(() => null)
+  if (!bitmap) throw new Error('This image format is not supported. Please use a JPEG or PNG photo.')
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
+  if (!blob) throw new Error('Could not process this image.')
+  return blob
+}
