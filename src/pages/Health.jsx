@@ -34,10 +34,13 @@ export default function Health() {
       return { pass: !error, detail: error ? error.message : 'ok' }
     })
     await check('Product image storage bucket exists', async () => {
-      const { data, error } = await supabase.storage.getBucket('product-images')
-      // Visitors may not be allowed to read bucket info; a 404-style answer means missing.
-      if (error && /not found/i.test(error.message)) return { pass: false, detail: 'bucket missing' }
-      return { pass: true, detail: data ? `public=${data.public}` : 'exists (details hidden from visitors)' }
+      // Ask for a file that does not exist. Storage answers "Object not found" when the bucket exists
+      // and "Bucket not found" when it does not. (Describing a bucket is hidden from visitors.)
+      const url = supabase.storage.from('product-images').getPublicUrl('health-check-probe.jpg').data.publicUrl
+      const res = await fetch(url)
+      const body = await res.text()
+      if (/bucket not found/i.test(body)) return { pass: false, detail: 'bucket missing' }
+      return { pass: res.status === 404 || res.ok, detail: 'bucket exists (' + res.status + ')' }
     })
 
     if (!user) {
