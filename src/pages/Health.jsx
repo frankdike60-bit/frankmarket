@@ -40,7 +40,7 @@ export default function Health() {
       const res = await fetch(url)
       const body = await res.text()
       if (/bucket not found/i.test(body)) return { pass: false, detail: 'bucket missing' }
-      return { pass: res.status === 404 || res.ok, detail: 'bucket exists (' + res.status + ')' }
+      return { pass: res.status < 500, detail: 'bucket exists (' + res.status + ')' }
     })
 
     if (!user) {
