@@ -26,6 +26,7 @@ export function AdminOrders() {
           <p className="small muted">{formatDate(o.created_at)} · {o.delivery_name} · {o.delivery_phone}</p>
           <p className="small">{o.order_items.map((i) => `${i.quantity}× ${i.product_name}`).join(', ')}</p>
           <div className="between"><span className="small">Payment: <StatusBadge status={o.payment_status} kind="payment" /></span><strong>{formatMoney(o.total, o.currency)}</strong></div>
+          <div className="between small muted"><span>Your commission ({Math.round(Number(o.commission_rate) * 1000) / 10}%)</span><span>{formatMoney(o.commission_amount, o.currency)} · seller gets {formatMoney(o.seller_payout, o.currency)}</span></div>
         </div>
       ))}
     </>

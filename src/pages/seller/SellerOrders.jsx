@@ -58,6 +58,12 @@ export default function SellerOrders() {
             ))}
           </ul>
           <div className="between"><strong>Total</strong><strong>{formatMoney(o.total, o.currency)}</strong></div>
+          {Number(o.commission_rate) > 0 && (
+            <>
+              <div className="between small muted"><span>FrankMarket fee ({Math.round(Number(o.commission_rate) * 1000) / 10}%)</span><span>− {formatMoney(o.commission_amount, o.currency)}</span></div>
+              <div className="between"><strong>You receive</strong><strong>{formatMoney(o.seller_payout, o.currency)}</strong></div>
+            </>
+          )}
           <div className="box">
             <strong>{o.delivery_name}</strong>
             <div>{o.delivery_phone}</div>
