@@ -82,7 +82,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #bfe3d4; border-c
 .thumb-on { border-color: var(--green); }
 .thumb-wrap { display: grid; justify-items: center; gap: 2px; }
 .qty-row { display: flex; align-items: center; justify-content: space-between; }
-.qty { display: inline-flex; align-items: center; gap: 12px; }
+.qty { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 100%; }
 .qty button:not(.link-btn) { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 1.2rem; cursor: pointer; }
 .qty span { min-width: 22px; text-align: center; font-weight: 800; }
 .small-qty { margin-top: 6px; }
@@ -90,7 +90,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #bfe3d4; border-c
 /* Cart */
 .cart-line { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
 .cart-line:first-of-type { border-top: 0; }
-.cart-line-main { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.cart-line-main { flex: 1; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 
 /* Dashboards */
 .dash-title { margin-bottom: 12px; }
