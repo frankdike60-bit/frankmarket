@@ -7,7 +7,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-const PAYSTACK_SECRET = Deno.env.get('PAYSTACK_SECRET_KEY') ?? ''
+// Trim: a stray space or line break pasted with the key is the most common cause of Paystack's "invalid_key".
+const PAYSTACK_SECRET = (Deno.env.get('PAYSTACK_SECRET_KEY') ?? '').trim().replace(/^["']|["']$/g, '')
+// Describes the key WITHOUT revealing it.
+const keyKind = /^sk_test_/.test(PAYSTACK_SECRET) ? 'test' : /^sk_live_/.test(PAYSTACK_SECRET) ? 'live'
+  : /^pk_/.test(PAYSTACK_SECRET) ? 'public_key_by_mistake' : PAYSTACK_SECRET ? 'wrong_format' : 'missing'
 const SITE_URL = (Deno.env.get('SITE_URL') ?? 'https://frankmarket.vercel.app').replace(/\/$/, '')
 
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } })
@@ -63,7 +67,8 @@ async function verifyAndConfirm(reference: string) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
-  if (!PAYSTACK_SECRET) return json({ error: 'payments_not_configured' }, 503)
+  if (keyKind === 'missing') return json({ error: 'payments_not_configured' }, 503)
+  if (keyKind === 'public_key_by_mistake' || keyKind === 'wrong_format') return json({ error: 'payments_key_wrong', key_kind: keyKind }, 503)
 
   const raw = await req.text()
 
@@ -91,6 +96,12 @@ Deno.serve(async (req) => {
   let body: any
   try { body = JSON.parse(raw) } catch { return json({ error: 'bad_json' }, 400) }
 
+  // Safe self-check: tells you if the saved key is the right kind and if Paystack accepts it. Never returns the key.
+  if (body.action === 'health') {
+    const r = await paystack('/transaction/totals')
+    return json({ key_kind: keyKind, paystack_accepts_key: r.ok, paystack_message: r.ok ? null : (r.data?.message ?? null) })
+  }
+
   if (body.action === 'init') {
     const orderIds: string[] = Array.isArray(body.order_ids) ? body.order_ids.filter((x: unknown) => typeof x === 'string') : []
     if (!orderIds.length || orderIds.length > 20) return json({ error: 'no_orders' }, 400)
@@ -109,7 +120,8 @@ Deno.serve(async (req) => {
     })
     if (!init.ok) {
       await admin.rpc('fail_card_payment', { p_reference: reference })
-      return json({ error: 'paystack_init_failed', message: init.data?.message }, 502)
+      const invalidKey = init.data?.code === 'invalid_key' || /invalid key/i.test(String(init.data?.message ?? ''))
+      return json({ error: invalidKey ? 'payments_key_rejected' : 'paystack_init_failed', message: init.data?.message }, 502)
     }
     return json({ authorization_url: init.data.data.authorization_url, reference })
   }

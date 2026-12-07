@@ -11,6 +11,8 @@ async function callPayments(body) {
     const messages = {
       orders_not_payable: 'This order can no longer be paid for by card.',
       payments_not_configured: 'Card payments are not switched on yet.',
+      payments_key_wrong: 'Card payments are being set up. Please try again later or choose another payment method.',
+      payments_key_rejected: 'Card payments are being set up. Please try again later or choose another payment method.',
       paystack_init_failed: 'Could not start the card payment. Please try again.',
       payment_not_found: 'We could not find that payment.',
     }
@@ -28,3 +30,6 @@ export async function startCardPayment(orderIds) {
 
 // Asks the server to check the payment with Paystack. result: success | failed | pending | unknown | error
 export const verifyCardPayment = (reference) => callPayments({ action: 'verify', reference })
+
+// Admin helper: checks the server's Paystack key without revealing it.
+export const checkPaymentSetup = () => callPayments({ action: 'health' })
