@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { placeOrder } from '../lib/api/orders.js'
+import { startCardPayment } from '../lib/api/payments.js'
 import { PAYMENT_METHODS } from '../lib/config.js'
 import { formatMoney } from '../lib/format.js'
 import { ErrorBox, Field, Loading } from '../components/ui.jsx'
@@ -39,6 +40,18 @@ export default function Checkout() {
     setError(null)
     try {
       const orders = await placeOrder({ ...f, placedVia })
+      if (f.paymentMethod === 'card') {
+        // Orders are saved (unpaid) first; then the customer is sent to Paystack to pay.
+        await cart.refresh()
+        try {
+          const url = await startCardPayment(orders.map((o) => o.order_id))
+          window.location.assign(url)
+          return
+        } catch (payErr) {
+          navigate('/orders', { replace: true, state: { payError: payErr.message } })
+          return
+        }
+      }
       const enriched = orders.map((o) => ({
         ...o, delivery_name: f.name, delivery_phone: f.phone, delivery_address: f.address,
       }))
@@ -73,7 +86,11 @@ export default function Checkout() {
               <span>{label}</span>
             </label>
           ))}
-          <p className="small muted">FrankMarket does not take card payments yet. You pay the seller directly; they mark your order as paid.</p>
+          {f.paymentMethod === 'card' ? (
+            <p className="small muted">You will be taken to Paystack's secure page to pay with your card. FrankMarket never sees your card details.</p>
+          ) : (
+            <p className="small muted">You pay the seller directly; they mark your order as paid.</p>
+          )}
         </div>
 
         <div className="card summary">
@@ -84,11 +101,17 @@ export default function Checkout() {
         </div>
 
         <ErrorBox error={error} />
-        <button className="btn btn-whatsapp btn-block" type="button" disabled={busy} onClick={(e) => submit(e, 'whatsapp')}>
-          {busy ? 'Placing order…' : 'Place order and send on WhatsApp'}
-        </button>
-        <button className="btn btn-outline btn-block" disabled={busy}>Place order without WhatsApp</button>
-        <p className="small muted center-text">Either way your order is saved here and the seller sees it in their dashboard.</p>
+        {f.paymentMethod === 'card' ? (
+          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Please wait…' : `Pay ${formatMoney(cart.total, cart.currency)} with card`}</button>
+        ) : (
+          <>
+            <button className="btn btn-whatsapp btn-block" type="button" disabled={busy} onClick={(e) => submit(e, 'whatsapp')}>
+              {busy ? 'Placing order…' : 'Place order and send on WhatsApp'}
+            </button>
+            <button className="btn btn-outline btn-block" disabled={busy}>Place order without WhatsApp</button>
+            <p className="small muted center-text">Either way your order is saved here and the seller sees it in their dashboard.</p>
+          </>
+        )}
       </form>
     </section>
   )

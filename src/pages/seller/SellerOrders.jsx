@@ -83,7 +83,16 @@ export default function SellerOrders() {
               </button>
             )}
           </div>
-          {o.status !== 'cancelled' && (
+          {o.payment_method === 'card' && o.status !== 'cancelled' && (
+            <div className="pay-row">
+              <span className="small muted">Card payments are confirmed automatically by Paystack.</span>
+              {o.payment_status === 'paid' && (
+                <button className="btn btn-outline btn-sm" disabled={busy === o.id}
+                  onClick={() => window.confirm('Only mark as refunded after you have actually refunded the customer. Continue?') && run(o.id, () => setOrderPayment(o.id, 'refunded'))}>Mark as refunded</button>
+              )}
+            </div>
+          )}
+          {o.payment_method !== 'card' && o.status !== 'cancelled' && (
             <div className="pay-row">
               {o.payment_status !== 'paid' ? (
                 <>

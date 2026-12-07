@@ -31,4 +31,5 @@ export const PAYMENT_STATUS = { unpaid: 'Unpaid', paid: 'Paid', failed: 'Failed'
 export const PAYMENT_METHODS = {
   pay_on_delivery: 'Pay on delivery',
   bank_transfer: 'Bank transfer (arranged with the seller)',
+  card: 'Card (secure payment by Paystack)',
 }

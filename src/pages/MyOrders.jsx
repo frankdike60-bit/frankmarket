@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAsync } from '../lib/useAsync.js'
 import { cancelMyOrder, fetchMyOrders } from '../lib/api/orders.js'
+import { startCardPayment } from '../lib/api/payments.js'
 import { PAYMENT_METHODS } from '../lib/config.js'
 import { buildOrderMessage, formatDate, formatMoney, whatsappLink } from '../lib/format.js'
 import { EmptyState, ErrorBox, Loading, StatusBadge } from '../components/ui.jsx'
@@ -10,6 +11,19 @@ export default function MyOrders() {
   const { data, loading, error, reload } = useAsync(fetchMyOrders, [])
   const [actionError, setActionError] = useState(null)
   const [busy, setBusy] = useState(null)
+  const location = useLocation()
+  const payError = location.state?.payError
+
+  async function payNow(o) {
+    setBusy(o.id)
+    setActionError(null)
+    try {
+      window.location.assign(await startCardPayment([o.id]))
+    } catch (e) {
+      setActionError(e)
+      setBusy(null)
+    }
+  }
 
   async function cancel(o) {
     if (!window.confirm(`Cancel order #${o.order_number}?`)) return
@@ -32,6 +46,7 @@ export default function MyOrders() {
       <h1>My orders</h1>
       <ErrorBox error={error} onRetry={reload} />
       <ErrorBox error={actionError} />
+      {payError && <ErrorBox error={new Error(payError + ' Your order is saved: tap Pay now on it to try again.')} />}
       {data && data.length === 0 && (
         <EmptyState title="No orders yet" action={<Link className="btn btn-primary" to="/shop">Start shopping</Link>}>
           Orders you place will show up here.
@@ -65,7 +80,10 @@ export default function MyOrders() {
                   Message seller on WhatsApp
                 </a>
               )}
-              {o.status === 'pending' && (
+              {o.payment_method === 'card' && o.payment_status === 'unpaid' && o.status === 'pending' && (
+                <button className="btn btn-primary btn-sm" disabled={busy === o.id} onClick={() => payNow(o)}>Pay now</button>
+              )}
+              {o.status === 'pending' && o.payment_status !== 'paid' && (
                 <button className="btn btn-outline btn-sm" disabled={busy === o.id} onClick={() => cancel(o)}>Cancel order</button>
               )}
             </div>

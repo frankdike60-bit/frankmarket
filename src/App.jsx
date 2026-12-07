@@ -8,6 +8,7 @@ import Cart from './pages/Cart.jsx'
 import Checkout from './pages/Checkout.jsx'
 import CheckoutDone from './pages/CheckoutDone.jsx'
 import MyOrders from './pages/MyOrders.jsx'
+import PaymentReturn from './pages/PaymentReturn.jsx'
 import Account from './pages/Account.jsx'
 import Login from './pages/auth/Login.jsx'
 import Register from './pages/auth/Register.jsx'
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="checkout" element={<Checkout />} />
           <Route path="checkout/done" element={<CheckoutDone />} />
           <Route path="orders" element={<MyOrders />} />
+          <Route path="payment/return" element={<PaymentReturn />} />
         </Route>
 
         <Route element={<RequireAuth roles={['seller']} />}>

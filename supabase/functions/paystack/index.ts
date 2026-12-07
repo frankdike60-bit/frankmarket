@@ -1,0 +1,129 @@
+// FrankMarket card payments via Paystack. One function, three jobs:
+//   POST {action:"init", order_ids:[...]}   (logged-in customer)  -> returns Paystack checkout URL
+//   POST {action:"verify", reference}       (logged-in customer)  -> asks Paystack, marks orders paid
+//   POST (Paystack webhook, signed)         -> marks orders paid even if the customer closes the page
+// The Paystack SECRET key lives only in Supabase secrets. Amounts always come from the database, never the browser.
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
+const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const PAYSTACK_SECRET = Deno.env.get('PAYSTACK_SECRET_KEY') ?? ''
+const SITE_URL = (Deno.env.get('SITE_URL') ?? 'https://frankmarket.vercel.app').replace(/\/$/, '')
+
+const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } })
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+
+async function hmacSha512Hex(secret: string, body: string) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign'])
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body))
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+function safeEqual(a: string, b: string) {
+  if (a.length !== b.length) return false
+  let r = 0
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return r === 0
+}
+
+async function paystack(path: string, init?: RequestInit) {
+  const res = await fetch('https://api.paystack.co' + path, {
+    ...init,
+    headers: { Authorization: 'Bearer ' + PAYSTACK_SECRET, 'Content-Type': 'application/json' },
+  })
+  const data = await res.json().catch(() => ({}))
+  return { ok: res.ok && data.status === true, data }
+}
+
+// Ask Paystack what really happened, then update the database. Safe to run many times.
+async function verifyAndConfirm(reference: string) {
+  const { ok, data } = await paystack('/transaction/verify/' + encodeURIComponent(reference))
+  if (!ok) return { status: 'unknown', message: data?.message ?? 'Could not reach Paystack' }
+  const tx = data.data
+  if (tx.status === 'success') {
+    const { error } = await admin.rpc('confirm_card_payment', {
+      p_reference: reference, p_amount_kobo: tx.amount, p_currency: tx.currency,
+    })
+    if (error) return { status: 'error', message: error.message }
+    return { status: 'success' }
+  }
+  if (tx.status === 'failed' || tx.status === 'abandoned' || tx.status === 'reversed') {
+    await admin.rpc('fail_card_payment', { p_reference: reference })
+    return { status: 'failed' }
+  }
+  return { status: 'pending' } // ongoing / pending / queued
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
+  if (!PAYSTACK_SECRET) return json({ error: 'payments_not_configured' }, 503)
+
+  const raw = await req.text()
+
+  // ---- Paystack webhook (identified by its signature header) ----
+  const signature = req.headers.get('x-paystack-signature')
+  if (signature) {
+    const expected = await hmacSha512Hex(PAYSTACK_SECRET, raw)
+    if (!safeEqual(expected, signature.toLowerCase())) return json({ error: 'bad_signature' }, 401)
+    let event: any
+    try { event = JSON.parse(raw) } catch { return json({ error: 'bad_json' }, 400) }
+    if (event?.event === 'charge.success' && typeof event?.data?.reference === 'string') {
+      const r = await verifyAndConfirm(event.data.reference)
+      // Unknown references (not ours) are ignored with 200 so Paystack does not keep retrying.
+      return json({ received: true, result: r.status })
+    }
+    return json({ received: true })
+  }
+
+  // ---- Everything else needs a logged-in user ----
+  const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
+  const { data: u, error: uerr } = await admin.auth.getUser(token)
+  if (uerr || !u?.user) return json({ error: 'not_authenticated' }, 401)
+  const user = u.user
+
+  let body: any
+  try { body = JSON.parse(raw) } catch { return json({ error: 'bad_json' }, 400) }
+
+  if (body.action === 'init') {
+    const orderIds: string[] = Array.isArray(body.order_ids) ? body.order_ids.filter((x: unknown) => typeof x === 'string') : []
+    if (!orderIds.length || orderIds.length > 20) return json({ error: 'no_orders' }, 400)
+    const reference = 'FM-' + crypto.randomUUID().replace(/-/g, '').slice(0, 24)
+    const { data: pay, error } = await admin.rpc('create_card_payment', {
+      p_customer: user.id, p_order_ids: orderIds, p_reference: reference,
+    })
+    if (error) return json({ error: error.message.includes('orders_not_payable') ? 'orders_not_payable' : 'payment_failed' }, 400)
+    const init = await paystack('/transaction/initialize', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: user.email, amount: pay.amount_kobo, currency: 'NGN', reference,
+        callback_url: SITE_URL + '/payment/return',
+        metadata: { customer_id: user.id, order_ids: orderIds },
+      }),
+    })
+    if (!init.ok) {
+      await admin.rpc('fail_card_payment', { p_reference: reference })
+      return json({ error: 'paystack_init_failed', message: init.data?.message }, 502)
+    }
+    return json({ authorization_url: init.data.data.authorization_url, reference })
+  }
+
+  if (body.action === 'verify') {
+    const reference = String(body.reference ?? '')
+    if (!/^FM-[A-Za-z0-9-]{8,60}$/.test(reference)) return json({ error: 'bad_reference' }, 400)
+    // Only the customer who started this payment may check it.
+    const { data: own } = await admin.rpc('payment_summary', { p_reference: reference, p_customer: user.id })
+    if (!own) return json({ error: 'payment_not_found' }, 404)
+    const r = await verifyAndConfirm(reference)
+    const { data: summary } = await admin.rpc('payment_summary', { p_reference: reference, p_customer: user.id })
+    return json({ result: r.status, summary })
+  }
+
+  return json({ error: 'unknown_action' }, 400)
+})
