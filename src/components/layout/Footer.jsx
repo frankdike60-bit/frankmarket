@@ -9,10 +9,11 @@ export default function Footer() {
       <div className="container footer-row">
         <div>
           <strong>{APP_NAME}</strong>
-          <p className="muted small">Shop from sellers you can reach directly on WhatsApp.</p>
+          <p className="muted small">Shop from local sellers and pay securely.</p>
         </div>
         <div className="footer-links">
           <Link to="/shop">Shop</Link>
+          <Link to="/support">Contact support</Link>
           {!user && <Link to="/register">Create account</Link>}
           {!user && <Link to="/sell">Become a seller</Link>}
           {!user && <Link to="/login">Log in</Link>}

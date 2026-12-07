@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { useAsync } from '../../lib/useAsync.js'
 import { fetchSellerOrders, setOrderPayment, updateOrderStatus } from '../../lib/api/orders.js'
 import { ORDER_STATUS, PAYMENT_METHODS } from '../../lib/config.js'
-import { formatDate, formatMoney, normalizePhone, whatsappLink } from '../../lib/format.js'
+import { formatDate, formatMoney } from '../../lib/format.js'
 import { EmptyState, ErrorBox, Loading, StatusBadge } from '../../components/ui.jsx'
 
 // The only moves the database allows. The buttons mirror its rules.
@@ -63,10 +63,6 @@ export default function SellerOrders() {
             <div>{o.delivery_phone}</div>
             <div>{o.delivery_address}</div>
             {o.note && <div className="small muted">Note: {o.note}</div>}
-            <a className="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer"
-              href={whatsappLink(normalizePhone(o.delivery_phone), `Hello ${o.delivery_name}, this is ${seller.shop_name} about your FrankMarket order #${o.order_number}.`)}>
-              WhatsApp customer
-            </a>
           </div>
           <p className="small">
             {PAYMENT_METHODS[o.payment_method]} · <StatusBadge status={o.payment_status} kind="payment" />

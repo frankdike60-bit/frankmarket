@@ -32,8 +32,7 @@ export default function Checkout() {
     )
   }
 
-  // `placedVia` is recorded on the order. In both cases the order is saved in the database first;
-  // the WhatsApp button on the next page then opens a ready-written message to each seller.
+  // The order is saved in the database first (placedVia is always 'web' now).
   async function submit(e, placedVia) {
     e.preventDefault()
     setBusy(true)
@@ -105,11 +104,8 @@ export default function Checkout() {
           <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Please wait…' : `Pay ${formatMoney(cart.total, cart.currency)} with card`}</button>
         ) : (
           <>
-            <button className="btn btn-whatsapp btn-block" type="button" disabled={busy} onClick={(e) => submit(e, 'whatsapp')}>
-              {busy ? 'Placing order…' : 'Place order and send on WhatsApp'}
-            </button>
-            <button className="btn btn-outline btn-block" disabled={busy}>Place order without WhatsApp</button>
-            <p className="small muted center-text">Either way your order is saved here and the seller sees it in their dashboard.</p>
+            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Placing order…' : 'Place order'}</button>
+            <p className="small muted center-text">Your order is saved here and the seller sees it in their dashboard.</p>
           </>
         )}
       </form>

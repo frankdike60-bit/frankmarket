@@ -4,7 +4,7 @@ import { useAsync } from '../lib/useAsync.js'
 import { cancelMyOrder, fetchMyOrders } from '../lib/api/orders.js'
 import { startCardPayment } from '../lib/api/payments.js'
 import { PAYMENT_METHODS } from '../lib/config.js'
-import { buildOrderMessage, formatDate, formatMoney, whatsappLink } from '../lib/format.js'
+import { formatDate, formatMoney } from '../lib/format.js'
 import { EmptyState, ErrorBox, Loading, StatusBadge } from '../components/ui.jsx'
 
 export default function MyOrders() {
@@ -53,10 +53,6 @@ export default function MyOrders() {
         </EmptyState>
       )}
       {(data || []).map((o) => {
-        const message = buildOrderMessage({
-          ...o, seller_name: o.seller?.shop_name || 'there',
-          items: o.order_items.map((i) => ({ name: i.product_name, quantity: i.quantity, unit_price: i.unit_price })),
-        })
         return (
           <div className="card" key={o.id}>
             <div className="between">
@@ -75,11 +71,6 @@ export default function MyOrders() {
             </p>
             <p className="small muted">Delivery: {o.delivery_name}, {o.delivery_phone}, {o.delivery_address}</p>
             <div className="actions">
-              {o.seller?.whatsapp_number && (
-                <a className="btn btn-whatsapp btn-sm" href={whatsappLink(o.seller.whatsapp_number, message)} target="_blank" rel="noopener noreferrer">
-                  Message seller on WhatsApp
-                </a>
-              )}
               {o.payment_method === 'card' && o.payment_status === 'unpaid' && o.status === 'pending' && (
                 <button className="btn btn-primary btn-sm" disabled={busy === o.id} onClick={() => payNow(o)}>Pay now</button>
               )}

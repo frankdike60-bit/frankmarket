@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { useAsync } from '../lib/useAsync.js'
 import { fetchProduct, imageUrl } from '../lib/api/catalog.js'
-import { formatMoney, whatsappLink } from '../lib/format.js'
+import { formatMoney } from '../lib/format.js'
 import { EmptyState, ErrorBox, Loading, NotConnected, ProductImage, Success } from '../components/ui.jsx'
 
 export default function ProductDetail() {
@@ -52,11 +52,6 @@ export default function ProductDetail() {
     }
   }
 
-  const ask = whatsappLink(
-    p.seller.whatsapp_number,
-    `Hello ${p.seller.shop_name}, I saw "${p.name}" (${formatMoney(p.price, p.currency)}) on FrankMarket. Is it available?`,
-  )
-
   return (
     <section className="container page product-page">
       <div className="gallery">
@@ -101,7 +96,6 @@ export default function ProductDetail() {
         )}
         <ErrorBox error={error} />
         {added && <Success>Added to your cart. <Link to="/cart">View cart</Link></Success>}
-        <a className="btn btn-whatsapp btn-block" href={ask} target="_blank" rel="noopener noreferrer">Ask the seller on WhatsApp</a>
       </div>
     </section>
   )

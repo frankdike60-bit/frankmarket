@@ -28,6 +28,7 @@ import AdminPlans from './pages/admin/AdminPlans.jsx'
 import { AdminCategories, AdminOrders, AdminUsers } from './pages/admin/AdminLists.jsx'
 import Health from './pages/Health.jsx'
 import NotFound from './pages/NotFound.jsx'
+import Support from './pages/Support.jsx'
 
 // Route guards only decide what is shown. The database (Row Level Security) is what really
 // protects data, so a hand-typed URL can never expose someone else's information.
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="shop" element={<Shop />} />
         <Route path="store/:slug" element={<Shop />} />
         <Route path="product/:id" element={<ProductDetail />} />
+        <Route path="support" element={<Support />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="sell" element={<Register seller />} />
