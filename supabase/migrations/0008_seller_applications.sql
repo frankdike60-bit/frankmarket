@@ -1,4 +1,4 @@
--- 0008: Customer -> seller approval system.
+-- 0008: Customer -> seller approval system. (Safe to run more than once.)
 -- Nobody becomes a seller by signing up or by editing requests. A customer submits an application,
 -- and ONLY an admin can approve it (which is the only thing that grants the seller role).
 
@@ -17,9 +17,11 @@ end;
 $$;
 
 -- 2. Applications table. Written only through the functions below.
-create type public.application_status as enum ('pending', 'approved', 'rejected');
+do $$ begin
+  create type public.application_status as enum ('pending', 'approved', 'rejected');
+exception when duplicate_object then null; end $$;
 
-create table public.seller_applications (
+create table if not exists public.seller_applications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
   shop_name text not null,
@@ -31,10 +33,11 @@ create table public.seller_applications (
   decided_at timestamptz,
   created_at timestamptz not null default now()
 );
-create unique index seller_applications_one_pending on public.seller_applications (user_id) where status = 'pending';
-create index seller_applications_status_idx on public.seller_applications (status, created_at desc);
+create unique index if not exists seller_applications_one_pending on public.seller_applications (user_id) where status = 'pending';
+create index if not exists seller_applications_status_idx on public.seller_applications (status, created_at desc);
 
 alter table public.seller_applications enable row level security;
+drop policy if exists "applications_read_own_or_admin" on public.seller_applications;
 create policy "applications_read_own_or_admin" on public.seller_applications
   for select using (user_id = auth.uid() or public.is_admin());
 revoke all on public.seller_applications from anon, authenticated;
