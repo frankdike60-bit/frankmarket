@@ -11,6 +11,7 @@ export default function AdminLayout() {
       <nav className="subnav" aria-label="Admin dashboard">
         <NavLink to="/admin" end>Overview</NavLink>
         <NavLink to="/admin/applications">Seller applications{n > 0 && <span className="nav-badge">{n}</span>}</NavLink>
+        <NavLink to="/admin/delivery">Delivery</NavLink>
         <NavLink to="/admin/sellers">Sellers</NavLink>
         <NavLink to="/admin/requests">Plan requests</NavLink>
         <NavLink to="/admin/plans">Plans</NavLink>

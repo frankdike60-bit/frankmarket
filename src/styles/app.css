@@ -226,3 +226,27 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .nav-badge { display: inline-grid; place-items: center; margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--ink); font-size: .7rem; font-weight: 800; }
 .stat-alert { border-color: #f3dfa5; background: #fffaf0; }
 .support-card .actions .btn { flex: 1 1 200px; }
+
+/* Delivery tracking, riders, notifications */
+.tracking { margin: 12px 0; padding: 12px; background: var(--bg-alt); border-radius: 12px; }
+.track-steps { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 0; }
+.track-steps li { display: flex; gap: 10px; align-items: flex-start; position: relative; padding: 0 0 12px; font-size: .86rem; color: var(--muted); }
+.track-steps li:last-child { padding-bottom: 0; }
+.track-steps li::before { content: ''; position: absolute; left: 9px; top: 20px; bottom: 0; width: 2px; background: var(--line); }
+.track-steps li:last-child::before { display: none; }
+.track-steps li.done { color: var(--ink); }
+.track-steps li.done::before { background: var(--green); }
+.track-steps .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); background: #fff; display: grid; place-items: center; color: #fff; }
+.track-steps li.done .dot { background: var(--green); border-color: var(--green); }
+.track-steps li.current .dot { box-shadow: 0 0 0 4px #cfeadf; }
+.track-steps li.current .track-label { font-weight: 800; }
+.track-label small { color: var(--muted); font-weight: 500; }
+.rider-card, .rider-head { display: flex; gap: 12px; align-items: flex-start; }
+.rider-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 8px; }
+.rider-info { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.rider-photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; background: var(--green-soft); }
+.rider-photo-empty { display: grid; place-items: center; color: var(--green); }
+.rider-head { align-items: center; margin-bottom: 10px; }
+.rider-head .dash-title { margin: 0; }
+.notif { display: grid; gap: 2px; margin: 8px 0; }
+.notif-new { border-color: #bfe3d4; background: #f3fbf7; }

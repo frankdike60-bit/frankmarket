@@ -28,6 +28,9 @@ import AdminPlans from './pages/admin/AdminPlans.jsx'
 import { AdminCategories, AdminOrders, AdminUsers } from './pages/admin/AdminLists.jsx'
 import BecomeSeller from './pages/BecomeSeller.jsx'
 import AdminApplications from './pages/admin/AdminApplications.jsx'
+import AdminDelivery from './pages/admin/AdminDelivery.jsx'
+import RiderHome from './pages/rider/RiderHome.jsx'
+import Notifications from './pages/Notifications.jsx'
 import Health from './pages/Health.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Support from './pages/Support.jsx'
@@ -53,6 +56,7 @@ export default function App() {
 
         <Route element={<RequireAuth />}>
           <Route path="account" element={<Account />} />
+          <Route path="notifications" element={<Notifications />} />
         </Route>
 
         <Route element={<RequireAuth roles={['customer', 'seller']} />}>
@@ -61,6 +65,10 @@ export default function App() {
           <Route path="checkout/done" element={<CheckoutDone />} />
           <Route path="orders" element={<MyOrders />} />
           <Route path="payment/return" element={<PaymentReturn />} />
+        </Route>
+
+        <Route element={<RequireAuth rider />}>
+          <Route path="rider" element={<RiderHome />} />
         </Route>
 
         <Route element={<RequireAuth roles={['seller']} />}>
@@ -80,6 +88,7 @@ export default function App() {
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminOverview />} />
             <Route path="applications" element={<AdminApplications />} />
+            <Route path="delivery" element={<AdminDelivery />} />
             <Route path="sellers" element={<AdminSellers />} />
             <Route path="requests" element={<AdminRequests />} />
             <Route path="plans" element={<AdminPlans />} />

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import NotificationBell from '../NotificationBell.jsx'
 import { Icon } from '../Icons.jsx'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { APP_NAME } from '../../lib/config.js'
@@ -7,7 +8,7 @@ import { useCart } from '../../context/CartContext.jsx'
 
 export default function Header() {
   const [open, setOpen] = useState(false)
-  const { user, role, signOut } = useAuth()
+  const { user, role, rider, signOut } = useAuth()
   const { count } = useCart()
   const navigate = useNavigate()
   const close = () => setOpen(false)
@@ -27,6 +28,7 @@ export default function Header() {
         </Link>
 
         <div className="header-right">
+          {user && <NotificationBell onClick={close} />}
           {user && role !== 'admin' && (
             <Link to="/cart" className="cart-link" onClick={close} aria-label={`Cart, ${count} items`}>
               <Icon name="cart" size={22} />{count > 0 && <span className="cart-count">{count}</span>}
@@ -54,6 +56,7 @@ export default function Header() {
               <NavLink to="/orders" onClick={close}>My purchases</NavLink>
             </>
           )}
+          {rider && <NavLink to="/rider" onClick={close}>Rider dashboard</NavLink>}
           {role === 'admin' && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
           {user && <NavLink to="/account" onClick={close}>Account</NavLink>}
           {user && <button className="btn btn-outline btn-sm" onClick={logout}>Log out</button>}

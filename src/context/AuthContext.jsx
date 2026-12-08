@@ -14,6 +14,7 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [seller, setSeller] = useState(null)
+  const [rider, setRider] = useState(null)
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const userId = session?.user?.id ?? null
 
@@ -31,6 +32,7 @@ export function AuthProvider({ children }) {
       if (!next) {
         setProfile(null)
         setSeller(null)
+        setRider(null)
         setLoading(false)
       }
     })
@@ -49,8 +51,11 @@ export function AuthProvider({ children }) {
       if (r.error) throw r.error
       s = r.data
     }
+    // A rider is a registered account the admin has linked in the Delivery section.
+    const rd = await supabase.from('riders').select('*').eq('user_id', id).maybeSingle()
     setProfile(p.data)
     setSeller(s)
+    setRider(rd.data && rd.data.is_active ? rd.data : null)
   }, [])
 
   // 2. Load the profile (and shop, for sellers) whenever the signed-in user changes.
@@ -99,10 +104,10 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       configured: isSupabaseConfigured,
-      session, user: session?.user ?? null, profile, seller, role: profile?.role ?? null,
+      session, user: session?.user ?? null, profile, seller, rider, role: profile?.role ?? null,
       loading, signIn, signUp, signOut, refresh,
     }),
-    [session, profile, seller, loading, signIn, signUp, signOut, refresh],
+    [session, profile, seller, rider, loading, signIn, signUp, signOut, refresh],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

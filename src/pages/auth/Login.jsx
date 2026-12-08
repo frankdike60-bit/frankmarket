@@ -4,7 +4,7 @@ import { useAuth, homePathFor } from '../../context/AuthContext.jsx'
 import { ErrorBox, Field, NotConnected } from '../../components/ui.jsx'
 
 export default function Login() {
-  const { configured, signIn, user, profile, loading } = useAuth()
+  const { configured, signIn, user, profile, rider, loading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
@@ -16,9 +16,9 @@ export default function Login() {
   useEffect(() => {
     if (user && profile && !loading) {
       const from = location.state?.from
-      navigate(profile.role === 'customer' && from ? from : homePathFor(profile.role), { replace: true })
+      navigate(profile.role === 'customer' && from ? from : rider && profile.role === 'customer' ? '/rider' : homePathFor(profile.role), { replace: true })
     }
-  }, [user, profile, loading, navigate, location.state])
+  }, [user, profile, rider, loading, navigate, location.state])
 
   if (!configured) return <NotConnected />
 

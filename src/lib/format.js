@@ -12,6 +12,11 @@ export function formatMoney(amount, currency = 'NGN') {
   }
 }
 
+export function formatTime(value) {
+  if (!value) return ''
+  return new Date(value).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
 export function formatDate(value) {
   if (!value) return ''
   return new Date(value).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })
@@ -71,6 +76,19 @@ export function friendlyError(err) {
   if (msg.includes('Invalid login credentials')) return 'Wrong email or password.'
   if (msg.includes('Email not confirmed')) return 'Please confirm your email first. Check your inbox for the link.'
   if (msg.includes('User already registered')) return 'An account with this email already exists. Try logging in.'
+  if (msg.includes('rider_delivery_required')) return 'FrankMarket riders handle pick-up and delivery. You only need to confirm and prepare the order.'
+  if (msg.includes('user_not_found')) return 'No account with that email. Ask the rider to create an account at the website first, then add them here.'
+  if (msg.includes('already_a_rider')) return 'That person is already a rider.'
+  if (msg.includes('rider_has_active_deliveries')) return 'This rider still has deliveries in progress. Reassign them first.'
+  if (msg.includes('rider_inactive')) return 'That rider is not active.'
+  if (msg.includes('rider_already_assigned')) return 'This rider already has this delivery. Choose another rider.'
+  if (msg.includes('order_not_paid')) return 'This order has not been paid yet, so a rider cannot be assigned.'
+  if (msg.includes('order_not_ready_for_rider')) return 'The seller must confirm the order before a rider can be assigned.'
+  if (msg.includes('invalid_delivery_change')) return 'That update is not allowed for this delivery right now.'
+  if (msg.includes('invalid_eta')) return 'Enter the delivery time in minutes (1 or more).'
+  if (msg.includes('invalid_phone')) return 'Enter a valid phone number.'
+  if (msg.includes('rider_name_required')) return 'Enter the rider’s full name.'
+  if (msg.includes('not_a_rider')) return 'This account is not an active delivery rider.'
   if (msg.includes('application_already_pending')) return 'You already have an application waiting for approval.'
   if (msg.includes('already_a_seller')) return 'You are already a seller.'
   if (msg.includes('shop_name_required')) return 'Enter your shop or business name.'

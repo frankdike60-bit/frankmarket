@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAsync } from '../lib/useAsync.js'
 import { cancelMyOrder, fetchMyOrders } from '../lib/api/orders.js'
 import { startCardPayment } from '../lib/api/payments.js'
+import { fetchOrderDelivery } from '../lib/api/delivery.js'
+import OrderTracking from '../components/OrderTracking.jsx'
 import BankDetails from '../components/BankDetails.jsx'
 import { paymentMethodLabel } from '../lib/config.js'
 import { formatDate, formatMoney } from '../lib/format.js'
@@ -11,9 +13,23 @@ import { EmptyState, ErrorBox, Loading, StatusBadge } from '../components/ui.jsx
 export default function MyOrders() {
   const { data, loading, error, reload } = useAsync(fetchMyOrders, [])
   const [actionError, setActionError] = useState(null)
+  const [info, setInfo] = useState({})
   const [busy, setBusy] = useState(null)
   const location = useLocation()
   const payError = location.state?.payError
+
+  // Live tracking: look up delivery info for the loaded orders, and refresh everything every 20 seconds.
+  const ids = (data || []).map((o) => o.id).join(',')
+  useEffect(() => {
+    if (!ids) return undefined
+    let stop = false
+    fetchOrderDelivery(ids.split(',')).then((rows) => { if (!stop) setInfo(Object.fromEntries(rows.map((r) => [r.order_id, r]))) }).catch(() => {})
+    return () => { stop = true }
+  }, [ids, data])
+  useEffect(() => {
+    const t = setInterval(() => { if (document.visibilityState === 'visible') reload() }, 20000)
+    return () => clearInterval(t)
+  }, [reload])
 
   async function payNow(o) {
     setBusy(o.id)
@@ -71,6 +87,7 @@ export default function MyOrders() {
               Payment: {paymentMethodLabel(o.payment_method)} · <StatusBadge status={o.payment_status} kind="payment" />
             </p>
             {o.payment_method === 'bank_transfer' && o.payment_status === 'unpaid' && o.status !== 'cancelled' && <BankDetails orderId={o.id} />}
+            {o.status !== 'pending' && <OrderTracking order={o} delivery={info[o.id]} />}
             <p className="small muted">Delivery: {o.delivery_name}, {o.delivery_phone}, {o.delivery_address}</p>
             <div className="actions">
               {o.payment_method === 'card' && o.payment_status === 'unpaid' && o.status === 'pending' && (

@@ -1,18 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useAsync } from '../../lib/useAsync.js'
 import { fetchSellerOrders, setOrderPayment, updateOrderStatus } from '../../lib/api/orders.js'
 import { ORDER_STATUS, paymentMethodLabel } from '../../lib/config.js'
 import { formatDate, formatMoney } from '../../lib/format.js'
+import { fetchOrderDelivery } from '../../lib/api/delivery.js'
 import { EmptyState, ErrorBox, Loading, StatusBadge } from '../../components/ui.jsx'
 
 // The only moves the database allows. The buttons mirror its rules.
 const NEXT = {
   pending: [['confirmed', 'Confirm order']],
   confirmed: [['processing', 'Start processing']],
-  processing: [['shipped', 'Mark as shipped']],
-  shipped: [['delivered', 'Mark as delivered']],
+  // after processing, a FrankMarket rider picks up and delivers (the rider updates these steps)
 }
+const DELIVERY_LABEL = { assigned: 'assigned', accepted: 'rider accepted', picked_up: 'picked up', on_the_way: 'on the way', delivered: 'delivered' }
 const CAN_CANCEL = ['pending', 'confirmed', 'processing']
 
 export default function SellerOrders() {
@@ -22,6 +23,14 @@ export default function SellerOrders() {
   const [busy, setBusy] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [refs, setRefs] = useState({})
+  const [info, setInfo] = useState({})
+  const ids = (data || []).map((o) => o.id).join(',')
+  useEffect(() => {
+    if (!ids) return undefined
+    let stop = false
+    fetchOrderDelivery(ids.split(',')).then((rows) => { if (!stop) setInfo(Object.fromEntries(rows.map((r) => [r.order_id, r]))) }).catch(() => {})
+    return () => { stop = true }
+  }, [ids])
 
   async function run(id, fn) {
     setBusy(id)
@@ -74,7 +83,16 @@ export default function SellerOrders() {
             {paymentMethodLabel(o.payment_method)} · <StatusBadge status={o.payment_status} kind="payment" />
             {o.payment_reference && <span className="muted"> · ref {o.payment_reference}</span>}
           </p>
+          {['confirmed', 'processing', 'shipped', 'delivered'].includes(o.status) && (
+            <p className="small">
+              <strong>Delivery:</strong>{' '}
+              {info[o.id]?.rider_name
+                ? `${info[o.id].rider_name} (${info[o.id].rider_phone}) · ${DELIVERY_LABEL[info[o.id].status]}`
+                : info[o.id] ? 'Rider assigned, waiting for acceptance' : o.payment_status === 'paid' ? 'Waiting for FrankMarket to assign a rider' : 'A rider is assigned after the order is paid'}
+            </p>
+          )}
           <div className="actions">
+            {o.status === 'shipped' && !info[o.id] && <button className="btn btn-primary btn-sm" disabled={busy === o.id} onClick={() => run(o.id, () => updateOrderStatus(o.id, 'delivered'))}>Mark as delivered</button>}
             {(NEXT[o.status] || []).map(([to, label]) => (
               <button key={to} className="btn btn-primary btn-sm" disabled={busy === o.id} onClick={() => run(o.id, () => updateOrderStatus(o.id, to))}>{label}</button>
             ))}
