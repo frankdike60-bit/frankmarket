@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { formatMoney } from '../lib/format.js'
 import { PAYMENT_METHODS } from '../lib/config.js'
+import BankDetails from '../components/BankDetails.jsx'
 
 function readSaved() {
   try {
@@ -37,6 +38,7 @@ export default function CheckoutDone() {
           <ul className="plain">
             {o.items.map((i) => <li key={i.name}>{i.quantity} × {i.name}</li>)}
           </ul>
+          {o.payment_method === 'bank_transfer' && <BankDetails orderId={o.order_id} autoLoad />}
         </div>
       ))}
       <p><Link className="btn btn-outline" to="/orders">Track my orders</Link>{' '}<Link className="btn btn-outline" to="/shop">Keep shopping</Link></p>

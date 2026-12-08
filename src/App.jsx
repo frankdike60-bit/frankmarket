@@ -29,6 +29,7 @@ import { AdminCategories, AdminOrders, AdminUsers } from './pages/admin/AdminLis
 import Health from './pages/Health.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Support from './pages/Support.jsx'
+import SellerPayout from './pages/seller/SellerPayout.jsx'
 
 // Route guards only decide what is shown. The database (Row Level Security) is what really
 // protects data, so a hand-typed URL can never expose someone else's information.
@@ -69,6 +70,7 @@ export default function App() {
             <Route path="orders" element={<SellerOrders />} />
             <Route path="settings" element={<SellerSettings />} />
             <Route path="plan" element={<SellerPlan />} />
+            <Route path="payout" element={<SellerPayout />} />
           </Route>
         </Route>
 

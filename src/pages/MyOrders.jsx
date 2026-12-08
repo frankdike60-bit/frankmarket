@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAsync } from '../lib/useAsync.js'
 import { cancelMyOrder, fetchMyOrders } from '../lib/api/orders.js'
 import { startCardPayment } from '../lib/api/payments.js'
+import BankDetails from '../components/BankDetails.jsx'
 import { PAYMENT_METHODS } from '../lib/config.js'
 import { formatDate, formatMoney } from '../lib/format.js'
 import { EmptyState, ErrorBox, Loading, StatusBadge } from '../components/ui.jsx'
@@ -69,6 +70,7 @@ export default function MyOrders() {
             <p className="small">
               Payment: {PAYMENT_METHODS[o.payment_method]} · <StatusBadge status={o.payment_status} kind="payment" />
             </p>
+            {o.payment_method === 'bank_transfer' && o.payment_status === 'unpaid' && o.status !== 'cancelled' && <BankDetails orderId={o.id} />}
             <p className="small muted">Delivery: {o.delivery_name}, {o.delivery_phone}, {o.delivery_address}</p>
             <div className="actions">
               {o.payment_method === 'card' && o.payment_status === 'unpaid' && o.status === 'pending' && (

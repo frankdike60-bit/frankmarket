@@ -109,12 +109,20 @@ Deno.serve(async (req) => {
     const { data: pay, error } = await admin.rpc('create_card_payment', {
       p_customer: user.id, p_order_ids: orderIds, p_reference: reference,
     })
-    if (error) return json({ error: error.message.includes('orders_not_payable') ? 'orders_not_payable' : 'payment_failed' }, 400)
+    if (error) return json({ error: error.message.includes('orders_not_payable') ? 'orders_not_payable' : error.message.includes('seller_card_unavailable') ? 'seller_card_unavailable' : 'payment_failed' }, 400)
+    // Every seller's share must be paid into a subaccount created with the SAME kind of key (test or live).
+    if (!(pay.modes ?? []).every((m: string) => m === keyKind)) {
+      await admin.rpc('fail_card_payment', { p_reference: reference })
+      return json({ error: 'seller_card_unavailable' }, 400)
+    }
     const init = await paystack('/transaction/initialize', {
       method: 'POST',
       body: JSON.stringify({
         email: user.email, amount: pay.amount_kobo, currency: 'NGN', reference,
         callback_url: SITE_URL + '/payment/return',
+        // Paystack pays each seller their share directly; the rest (FrankMarket's commission) stays with us.
+        // bearer_type 'account': FrankMarket, not the seller, pays Paystack's processing fee.
+        split: { type: 'flat', bearer_type: 'account', currency: 'NGN', name: reference, subaccounts: pay.splits },
         metadata: { customer_id: user.id, order_ids: orderIds },
       }),
     })
@@ -135,6 +143,60 @@ Deno.serve(async (req) => {
     const r = await verifyAndConfirm(reference)
     const { data: summary } = await admin.rpc('payment_summary', { p_reference: reference, p_customer: user.id })
     return json({ result: r.status, summary })
+  }
+
+  // ---- Seller payout account (the seller's own bank account) ----
+  if (body.action === 'banks') {
+    const banks: { name: string; code: string }[] = []
+    for (let page = 1; page <= 6; page++) {
+      const r = await paystack('/bank?country=nigeria&perPage=100&page=' + page)
+      if (!r.ok) return json({ error: 'banks_unavailable', message: r.data?.message }, 502)
+      const list = r.data.data ?? []
+      for (const b of list) if (b.active !== false && b.code && b.name) banks.push({ name: b.name, code: String(b.code) })
+      if (list.length < 100) break
+    }
+    const seen = new Set<string>()
+    const unique = banks.filter((b) => (seen.has(b.code) ? false : (seen.add(b.code), true))).sort((a, b) => a.name.localeCompare(b.name))
+    return json({ banks: unique, key_kind: keyKind })
+  }
+
+  if (body.action === 'resolve' || body.action === 'save_payout') {
+    const bankCode = String(body.bank_code ?? '')
+    const accountNumber = String(body.account_number ?? '')
+    if (!/^[0-9]{2,6}$/.test(bankCode) || !/^[0-9]{10}$/.test(accountNumber)) return json({ error: 'bad_account' }, 400)
+
+    const resolved = await paystack('/bank/resolve?account_number=' + accountNumber + '&bank_code=' + bankCode)
+    if (body.action === 'resolve') {
+      if (!resolved.ok) return json({ error: 'resolve_failed', message: resolved.data?.message ?? null, key_kind: keyKind }, 200)
+      return json({ account_name: resolved.data.data.account_name, key_kind: keyKind })
+    }
+
+    // save_payout: the signed-in user must own a shop
+    const { data: shop } = await admin.from('sellers').select('id, shop_name').eq('owner_id', user.id).maybeSingle()
+    if (!shop) return json({ error: 'no_shop' }, 403)
+    let accountName: string, verified = false
+    if (resolved.ok) { accountName = resolved.data.data.account_name; verified = true }
+    else if (keyKind === 'test') accountName = String(body.account_name ?? '').trim().slice(0, 120) // Paystack cannot look up real names in test mode
+    else return json({ error: 'resolve_failed', message: resolved.data?.message ?? null }, 400)
+    if (!accountName) return json({ error: 'account_name_required' }, 400)
+    const bankName = String(body.bank_name ?? '').slice(0, 100) || 'Bank'
+
+    const { data: existing } = await admin.from('seller_payout_accounts').select('subaccount_code, subaccount_mode').eq('seller_id', shop.id).maybeSingle()
+    const { data: settings } = await admin.from('platform_settings').select('commission_rate').eq('id', true).maybeSingle()
+    const pct = Math.round(Number(settings?.commission_rate ?? 0.05) * 10000) / 100
+    const fields = { business_name: shop.shop_name, settlement_bank: bankCode, account_number: accountNumber }
+    const reuse = existing?.subaccount_code && existing.subaccount_mode === keyKind
+    const sub = reuse
+      ? await paystack('/subaccount/' + encodeURIComponent(existing.subaccount_code), { method: 'PUT', body: JSON.stringify(fields) })
+      : await paystack('/subaccount', { method: 'POST', body: JSON.stringify({ ...fields, percentage_charge: pct }) })
+    if (!sub.ok) return json({ error: 'subaccount_failed', message: sub.data?.message ?? null }, 502)
+    const code = reuse ? existing.subaccount_code : sub.data.data.subaccount_code
+    const { error } = await admin.rpc('save_payout_account', {
+      p_owner: user.id, p_bank_code: bankCode, p_bank_name: bankName, p_account_number: accountNumber,
+      p_account_name: accountName, p_verified: verified, p_subaccount_code: code, p_mode: keyKind,
+    })
+    if (error) return json({ error: 'save_failed' }, 500)
+    return json({ saved: true, account_name: accountName, verified })
   }
 
   return json({ error: 'unknown_action' }, 400)

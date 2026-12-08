@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { placeOrder } from '../lib/api/orders.js'
 import { startCardPayment } from '../lib/api/payments.js'
+import { fetchCartPaymentOptions } from '../lib/api/payouts.js'
 import { PAYMENT_METHODS } from '../lib/config.js'
 import { formatMoney } from '../lib/format.js'
 import { ErrorBox, Field, Loading } from '../components/ui.jsx'
@@ -20,6 +21,17 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
+  // Card / bank transfer are only offered when every seller in the cart has added a payout account.
+  const [options, setOptions] = useState({ card: true, bank_transfer: true })
+  const cartSize = cart.items.length
+  useEffect(() => {
+    let stop = false
+    fetchCartPaymentOptions().then((o) => { if (!stop && o) setOptions(o) }).catch(() => {})
+    return () => { stop = true }
+  }, [cartSize])
+  useEffect(() => {
+    if (options[f.paymentMethod] === false) setF((s) => ({ ...s, paymentMethod: 'pay_on_delivery' }))
+  }, [options, f.paymentMethod])
 
   if (cart.loading && cart.items.length === 0) return <Loading />
   if (cart.items.length === 0) {
@@ -81,8 +93,8 @@ export default function Checkout() {
           <h2 className="h3">Payment</h2>
           {Object.entries(PAYMENT_METHODS).map(([value, label]) => (
             <label className="radio" key={value}>
-              <input type="radio" name="pay" value={value} checked={f.paymentMethod === value} onChange={set('paymentMethod')} />
-              <span>{label}</span>
+              <input type="radio" name="pay" value={value} checked={f.paymentMethod === value} onChange={set('paymentMethod')} disabled={options[value] === false} />
+              <span>{label}{options[value] === false && <span className="small muted"> — not available: a seller in your cart has not set this up yet</span>}</span>
             </label>
           ))}
           {f.paymentMethod === 'card' ? (
