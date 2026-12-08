@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { formatMoney } from '../lib/format.js'
-import { PAYMENT_METHODS } from '../lib/config.js'
+import { paymentMethodLabel } from '../lib/config.js'
 import BankDetails from '../components/BankDetails.jsx'
 
 function readSaved() {
@@ -34,7 +34,7 @@ export default function CheckoutDone() {
             <h2 className="h3">Order #{o.order_number}</h2>
             <strong>{formatMoney(o.total, o.currency)}</strong>
           </div>
-          <p className="small muted">{o.seller_name} · {PAYMENT_METHODS[o.payment_method]}</p>
+          <p className="small muted">{o.seller_name} · {paymentMethodLabel(o.payment_method)}</p>
           <ul className="plain">
             {o.items.map((i) => <li key={i.name}>{i.quantity} × {i.name}</li>)}
           </ul>

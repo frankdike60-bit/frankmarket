@@ -1,4 +1,4 @@
-import { PAYMENT_METHODS } from './config.js'
+import { paymentMethodLabel } from './config.js'
 
 export function formatMoney(amount, currency = 'NGN') {
   const n = Number(amount)
@@ -44,7 +44,7 @@ export function buildOrderMessage(o) {
     ...lines,
     '',
     `Total: ${formatMoney(o.total, o.currency)}`,
-    `Payment: ${PAYMENT_METHODS[o.payment_method] || o.payment_method}`,
+    `Payment: ${paymentMethodLabel(o.payment_method)}`,
     `Deliver to: ${o.delivery_name}, ${o.delivery_phone}, ${o.delivery_address}`,
   ].join('\n')
 }

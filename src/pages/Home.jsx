@@ -4,12 +4,13 @@ import { isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAsync } from '../lib/useAsync.js'
 import { fetchCategories, searchProducts } from '../lib/api/catalog.js'
+import { Icon, CATEGORY_ICON_NAME } from '../components/Icons.jsx'
 import { ProductCard } from '../components/ui.jsx'
 
 const STEPS = [
   { n: '1', title: 'Find what you need', text: 'Browse categories or search products from sellers on FrankMarket.' },
   { n: '2', title: 'Add to cart', text: 'Collect items from a shop and review your order before you pay.' },
-  { n: '3', title: 'Pay securely and track it', text: 'Pay by card, bank transfer or on delivery, then follow your order from your account.' },
+  { n: '3', title: 'Pay securely and track it', text: 'Pay by card or bank transfer, then follow your order from your account.' },
 ]
 
 const SELLER_POINTS = [
@@ -34,7 +35,7 @@ export default function Home() {
             <h1>Buy from trusted local sellers.</h1>
             <p className="lead">
               FrankMarket connects customers with local businesses. Pick your products, build your
-              cart and pay securely by card, bank transfer or on delivery.
+              cart and pay securely by card or bank transfer.
             </p>
             <div className="hero-actions">
               <Link to="/shop" className="btn btn-primary">Start shopping</Link>
@@ -42,10 +43,19 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-card" aria-hidden="true">
-            <div className="hero-card-row"><span>🛍️</span><div><strong>Browse</strong><small>Sellers and products</small></div></div>
-            <div className="hero-card-row"><span>🧺</span><div><strong>Cart</strong><small>One cart, clear totals</small></div></div>
-            <div className="hero-card-row"><span>💳</span><div><strong>Pay</strong><small>Card, transfer or on delivery</small></div></div>
+            <div className="hero-card-row"><span className="hc-ic"><Icon name="store" /></span><div><strong>Browse</strong><small>Sellers and products</small></div></div>
+            <div className="hero-card-row"><span className="hc-ic"><Icon name="cart" /></span><div><strong>Cart</strong><small>One cart, clear totals</small></div></div>
+            <div className="hero-card-row"><span className="hc-ic"><Icon name="card" /></span><div><strong>Pay</strong><small>Card or bank transfer</small></div></div>
           </div>
+        </div>
+      </section>
+
+      <section className="trust">
+        <div className="container trust-row">
+          <div><Icon name="shield" /><span><strong>Secure payments</strong><small>Card payments by Paystack</small></span></div>
+          <div><Icon name="store" /><span><strong>Local sellers</strong><small>Real shops, real products</small></span></div>
+          <div><Icon name="bank" /><span><strong>Bank transfer</strong><small>Pay into the seller’s account</small></span></div>
+          <div><Icon name="box" /><span><strong>Track orders</strong><small>Follow every order online</small></span></div>
         </div>
       </section>
 
@@ -55,7 +65,7 @@ export default function Home() {
           <div className="category-grid">
             {categories.map((c) => (
               <Link to={`/shop?category=${c.slug}`} className="category-card" key={c.slug}>
-                <span className="category-icon">{c.icon}</span>
+                <span className="category-icon"><Icon name={CATEGORY_ICON_NAME[c.slug] || 'tag'} size={26} /></span>
                 <span>{c.name}</span>
               </Link>
             ))}

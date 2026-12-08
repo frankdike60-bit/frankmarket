@@ -16,7 +16,7 @@ export default function Checkout() {
   const [f, setF] = useState({
     name: profile?.full_name || '', phone: profile?.phone || '',
     address: [profile?.address_line, profile?.city, profile?.state].filter(Boolean).join(', '),
-    note: '', paymentMethod: 'pay_on_delivery',
+    note: '', paymentMethod: 'card',
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -30,8 +30,12 @@ export default function Checkout() {
     return () => { stop = true }
   }, [cartSize])
   useEffect(() => {
-    if (options[f.paymentMethod] === false) setF((s) => ({ ...s, paymentMethod: 'pay_on_delivery' }))
+    if (options[f.paymentMethod] === false) {
+      const other = f.paymentMethod === 'card' ? 'bank_transfer' : 'card'
+      if (options[other] !== false) setF((s) => ({ ...s, paymentMethod: other }))
+    }
   }, [options, f.paymentMethod])
+  const noPayment = options.card === false && options.bank_transfer === false
 
   if (cart.loading && cart.items.length === 0) return <Loading />
   if (cart.items.length === 0) {
@@ -97,10 +101,11 @@ export default function Checkout() {
               <span>{label}{options[value] === false && <span className="small muted"> — not available: a seller in your cart has not set this up yet</span>}</span>
             </label>
           ))}
+          {noPayment && <p className="alert alert-error">A seller in your cart has not finished setting up payments yet, so this order cannot be paid for right now. Please try again later or remove that seller’s items.</p>}
           {f.paymentMethod === 'card' ? (
             <p className="small muted">You will be taken to Paystack's secure page to pay with your card. FrankMarket never sees your card details.</p>
           ) : (
-            <p className="small muted">You pay the seller directly; they mark your order as paid.</p>
+            <p className="small muted">After you place the order you will see the seller’s bank details. Transfer the money, then the seller marks your order as paid.</p>
           )}
         </div>
 
@@ -113,10 +118,10 @@ export default function Checkout() {
 
         <ErrorBox error={error} />
         {f.paymentMethod === 'card' ? (
-          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Please wait…' : `Pay ${formatMoney(cart.total, cart.currency)} with card`}</button>
+          <button className="btn btn-primary btn-block" disabled={busy || noPayment}>{busy ? 'Please wait…' : `Pay ${formatMoney(cart.total, cart.currency)} with card`}</button>
         ) : (
           <>
-            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Placing order…' : 'Place order'}</button>
+            <button className="btn btn-primary btn-block" disabled={busy || noPayment}>{busy ? 'Placing order…' : 'Place order'}</button>
             <p className="small muted center-text">Your order is saved here and the seller sees it in their dashboard.</p>
           </>
         )}

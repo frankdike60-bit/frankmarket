@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from '../Icons.jsx'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { APP_NAME } from '../../lib/config.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -21,18 +22,18 @@ export default function Header() {
     <header className="site-header">
       <div className="container header-row">
         <Link to="/" className="brand" onClick={close}>
-          <span className="brand-mark">F</span>
+          <span className="brand-mark"><Icon name="bag" size={18} /></span>
           {APP_NAME}
         </Link>
 
         <div className="header-right">
           {user && role !== 'admin' && (
             <Link to="/cart" className="cart-link" onClick={close} aria-label={`Cart, ${count} items`}>
-              🛒{count > 0 && <span className="cart-count">{count}</span>}
+              <Icon name="cart" size={22} />{count > 0 && <span className="cart-count">{count}</span>}
             </Link>
           )}
           <button className="menu-toggle" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-            {open ? '✕' : '☰'}
+            <Icon name={open ? 'close' : 'menu'} size={24} />
           </button>
         </div>
 

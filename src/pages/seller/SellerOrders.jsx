@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useAsync } from '../../lib/useAsync.js'
 import { fetchSellerOrders, setOrderPayment, updateOrderStatus } from '../../lib/api/orders.js'
-import { ORDER_STATUS, PAYMENT_METHODS } from '../../lib/config.js'
+import { ORDER_STATUS, paymentMethodLabel } from '../../lib/config.js'
 import { formatDate, formatMoney } from '../../lib/format.js'
 import { EmptyState, ErrorBox, Loading, StatusBadge } from '../../components/ui.jsx'
 
@@ -71,7 +71,7 @@ export default function SellerOrders() {
             {o.note && <div className="small muted">Note: {o.note}</div>}
           </div>
           <p className="small">
-            {PAYMENT_METHODS[o.payment_method]} · <StatusBadge status={o.payment_status} kind="payment" />
+            {paymentMethodLabel(o.payment_method)} · <StatusBadge status={o.payment_status} kind="payment" />
             {o.payment_reference && <span className="muted"> · ref {o.payment_reference}</span>}
           </p>
           <div className="actions">

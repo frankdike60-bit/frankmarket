@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ORDER_STATUS, PAYMENT_STATUS } from '../lib/config.js'
 import { friendlyError, formatMoney } from '../lib/format.js'
 import { imageUrl } from '../lib/api/catalog.js'
+import { Icon } from './Icons.jsx'
 
 export function Loading({ text = 'Loading…' }) {
   return <p className="muted center-text pad" role="status">{text}</p>
@@ -54,7 +55,7 @@ export function ProductImage({ path, alt, className = '' }) {
   const src = imageUrl(path)
   return src
     ? <img className={`product-img ${className}`} src={src} alt={alt || ''} loading="lazy" />
-    : <div className={`product-img placeholder ${className}`} aria-hidden="true">🛍️</div>
+    : <div className={`product-img placeholder ${className}`} aria-hidden="true"><Icon name="bag" size={36} /></div>
 }
 
 export function ProductCard({ product }) {

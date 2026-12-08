@@ -28,8 +28,10 @@ export const ORDER_STATUS = {
 
 export const PAYMENT_STATUS = { unpaid: 'Unpaid', paid: 'Paid', failed: 'Failed', refunded: 'Refunded' }
 
+// Only these two can be chosen at checkout.
 export const PAYMENT_METHODS = {
-  pay_on_delivery: 'Pay on delivery',
   bank_transfer: 'Bank transfer (pay into the seller’s account)',
   card: 'Card (secure payment by Paystack)',
 }
+
+export const paymentMethodLabel = (m) => (m === 'pay_on_delivery' ? 'Pay on delivery (old order)' : PAYMENT_METHODS[m] || m)
