@@ -221,3 +221,8 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 .summary { position: static; box-shadow: var(--shadow-sm); }
+
+/* Seller applications */
+.nav-badge { display: inline-grid; place-items: center; margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--ink); font-size: .7rem; font-weight: 800; }
+.stat-alert { border-color: #f3dfa5; background: #fffaf0; }
+.support-card .actions .btn { flex: 1 1 200px; }

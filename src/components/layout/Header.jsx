@@ -41,12 +41,13 @@ export default function Header() {
           <NavLink to="/shop" onClick={close}>Shop</NavLink>
           {!user && (
             <>
-              <NavLink to="/sell" onClick={close}>Sell on FrankMarket</NavLink>
+              <NavLink to="/sell" onClick={close}>Become a seller</NavLink>
               <NavLink to="/login" onClick={close}>Log in</NavLink>
               <Link to="/register" className="btn btn-primary btn-sm" onClick={close}>Sign up</Link>
             </>
           )}
           {role === 'customer' && <NavLink to="/orders" onClick={close}>My orders</NavLink>}
+          {role === 'customer' && <NavLink to="/sell" onClick={close}>Become a seller</NavLink>}
           {role === 'seller' && (
             <>
               <NavLink to="/seller" onClick={close}>Seller dashboard</NavLink>

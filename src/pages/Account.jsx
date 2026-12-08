@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient.js'
+import { useAsync } from '../lib/useAsync.js'
+import { fetchMyApplications } from '../lib/api/applications.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { ErrorBox, Field, Success } from '../components/ui.jsx'
 
@@ -10,6 +12,8 @@ export default function Account() {
     full_name: profile?.full_name || '', phone: profile?.phone || '',
     address_line: profile?.address_line || '', city: profile?.city || '', state: profile?.state || '',
   })
+  const apps = useAsync(() => (role === 'customer' ? fetchMyApplications() : []), [role])
+  const latest = apps.data && apps.data[0]
   const [pw, setPw] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -42,6 +46,17 @@ export default function Account() {
     <section className="container narrow page">
       <h1>My account</h1>
       <p className="muted">{user.email} · {role}</p>
+      {role === 'customer' && (
+        <div className="card">
+          <h2 className="h3">Sell on FrankMarket</h2>
+          {latest?.status === 'pending' ? (
+            <p className="small muted"><span className="badge badge-pending">Pending approval</span> Your seller application for “{latest.shop_name}” is waiting for FrankMarket to review it.</p>
+          ) : (
+            <p className="small muted">{latest?.status === 'rejected' ? 'Your last application was not approved. You can apply again.' : 'Own a business? Apply to become a seller. FrankMarket approves every seller.'}</p>
+          )}
+          <Link to="/sell" className="btn btn-outline btn-sm">{latest?.status === 'pending' ? 'View application' : 'Become a seller'}</Link>
+        </div>
+      )}
       <form onSubmit={saveProfile} className="form card">
         <h2 className="h3">Your details</h2>
         <Field label="Full name" value={f.full_name} onChange={set('full_name')} maxLength={100} />

@@ -71,6 +71,10 @@ export function friendlyError(err) {
   if (msg.includes('Invalid login credentials')) return 'Wrong email or password.'
   if (msg.includes('Email not confirmed')) return 'Please confirm your email first. Check your inbox for the link.'
   if (msg.includes('User already registered')) return 'An account with this email already exists. Try logging in.'
+  if (msg.includes('application_already_pending')) return 'You already have an application waiting for approval.'
+  if (msg.includes('already_a_seller')) return 'You are already a seller.'
+  if (msg.includes('shop_name_required')) return 'Enter your shop or business name.'
+  if (msg.includes('application_not_pending')) return 'That application has already been decided.'
   if (msg.includes('invalid_whatsapp_number')) return 'Enter a valid WhatsApp number.'
   if (msg.includes('Password should be')) return 'Choose a longer password (at least 8 characters).'
   if (msg.includes('row-level security') || msg.includes('permission denied') || msg.includes('forbidden')) {

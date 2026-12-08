@@ -69,17 +69,16 @@ export function AuthProvider({ children }) {
     if (error) throw error
   }, [])
 
-  // `extra` carries role-specific data. The database trigger reads it to create the profile and,
-  // for sellers, the shop. 'admin' can never be requested here: the database ignores it.
-  const signUp = useCallback(async ({ email, password, role, fullName, phone, shopName, whatsappNumber }) => {
+  // `extra` carries role-specific data. The database trigger creates the profile and always makes it a customer.
+  // Seller access only comes from an admin approving a seller application.
+  const signUp = useCallback(async ({ email, password, fullName, phone }) => {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/login`,
         data: {
-          role, full_name: fullName, phone: phone || null,
-          shop_name: shopName || null, whatsapp_number: whatsappNumber || null,
+          full_name: fullName, phone: phone || null,
         },
       },
     })

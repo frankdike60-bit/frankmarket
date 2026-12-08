@@ -39,7 +39,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <Link to="/shop" className="btn btn-primary">Start shopping</Link>
-              {!user && <Link to="/sell" className="btn btn-outline">Start selling</Link>}
+              {role !== 'seller' && role !== 'admin' && <Link to="/sell" className="btn btn-outline">Become a seller</Link>}
             </div>
           </div>
           <div className="hero-card" aria-hidden="true">

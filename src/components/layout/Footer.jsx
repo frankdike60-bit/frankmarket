@@ -3,7 +3,7 @@ import { APP_NAME } from '../../lib/config.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 
 export default function Footer() {
-  const { user } = useAuth()
+  const { user, role } = useAuth()
   return (
     <footer className="site-footer">
       <div className="container footer-row">
@@ -15,7 +15,7 @@ export default function Footer() {
           <Link to="/shop">Shop</Link>
           <Link to="/support">Contact support</Link>
           {!user && <Link to="/register">Create account</Link>}
-          {!user && <Link to="/sell">Become a seller</Link>}
+          {(!user || role === 'customer') && <Link to="/sell">Become a seller</Link>}
           {!user && <Link to="/login">Log in</Link>}
         </div>
       </div>

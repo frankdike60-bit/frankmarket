@@ -26,6 +26,8 @@ import AdminSellers from './pages/admin/AdminSellers.jsx'
 import AdminRequests from './pages/admin/AdminRequests.jsx'
 import AdminPlans from './pages/admin/AdminPlans.jsx'
 import { AdminCategories, AdminOrders, AdminUsers } from './pages/admin/AdminLists.jsx'
+import BecomeSeller from './pages/BecomeSeller.jsx'
+import AdminApplications from './pages/admin/AdminApplications.jsx'
 import Health from './pages/Health.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Support from './pages/Support.jsx'
@@ -45,7 +47,7 @@ export default function App() {
         <Route path="support" element={<Support />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
-        <Route path="sell" element={<Register seller />} />
+        <Route path="sell" element={<BecomeSeller />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="reset-password" element={<ResetPassword />} />
 
@@ -77,6 +79,7 @@ export default function App() {
         <Route element={<RequireAuth roles={['admin']} />}>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminOverview />} />
+            <Route path="applications" element={<AdminApplications />} />
             <Route path="sellers" element={<AdminSellers />} />
             <Route path="requests" element={<AdminRequests />} />
             <Route path="plans" element={<AdminPlans />} />

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { PLATFORM_WHATSAPP } from '../lib/config.js'
 import { whatsappLink } from '../lib/format.js'
 
@@ -17,7 +18,10 @@ export default function Support() {
           </p>
           <p>
             <a className="btn btn-outline btn-block" target="_blank" rel="noopener noreferrer"
-              href={whatsappLink(PLATFORM_WHATSAPP, 'Hello FrankMarket, I want to become a seller.')}>I want to become a seller</a>
+              href={whatsappLink(PLATFORM_WHATSAPP, 'Hello FrankMarket, I want to become a seller.')}>I want to become a seller (WhatsApp)</a>
+          </p>
+          <p className="small muted">
+            To apply properly, <Link to="/sell">send your seller application</Link> on the website.
           </p>
         </div>
       ) : (

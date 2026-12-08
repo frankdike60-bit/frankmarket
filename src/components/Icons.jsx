@@ -18,6 +18,7 @@ const P = {
   home: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
   wrench: 'M14.5 6.5a4 4 0 005 5L20 15l-5 5-9-9 3.5-3.5 1 1a4 4 0 005-5L14.5 6.5z',
   box: 'M3 7l9-4 9 4v10l-9 4-9-4V7zm0 0l9 4 9-4M12 11v10',
+  chat: 'M4 5h16v11H9l-5 4V5zm4 4h8M8 12h5',
   check: 'M5 12.5l4.5 4.5L19 7.5',
 }
 export const CATEGORY_ICON_NAME = {
