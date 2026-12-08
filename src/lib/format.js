@@ -64,6 +64,7 @@ export function friendlyError(err) {
   if (msg.includes('invalid_status_change')) return 'That status change is not allowed for this order.'
   if (msg.includes('seller_card_unavailable')) return 'One of the sellers in your cart has not set up card payments yet. Choose another payment method.'
   if (msg.includes('seller_bank_unavailable')) return 'One of the sellers in your cart has not added bank details yet. Choose another payment method.'
+  if (msg.includes('paid_card_order_cannot_cancel')) return 'This order was paid by card, so it cannot be cancelled here. To refund the customer, contact FrankMarket support.'
   if (msg.includes('paid_order_contact_seller')) return 'This order is already paid. Please contact the seller or support for a refund.'
   if (msg.includes('order_not_cancellable')) return 'This order can no longer be cancelled.'
   if (msg.includes('plan_requests_one_pending')) return 'You already have a pending upgrade request.'

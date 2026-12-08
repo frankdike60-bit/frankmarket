@@ -98,6 +98,8 @@ Deno.serve(async (req) => {
 
   // Safe self-check: tells you if the saved key is the right kind and if Paystack accepts it. Never returns the key.
   if (body.action === 'health') {
+    const { data: prof } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle()
+    if (prof?.role !== 'admin') return json({ error: 'forbidden' }, 403)
     const r = await paystack('/transaction/totals')
     return json({ key_kind: keyKind, paystack_accepts_key: r.ok, paystack_message: r.ok ? null : (r.data?.message ?? null) })
   }

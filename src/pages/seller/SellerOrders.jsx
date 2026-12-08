@@ -78,7 +78,7 @@ export default function SellerOrders() {
             {(NEXT[o.status] || []).map(([to, label]) => (
               <button key={to} className="btn btn-primary btn-sm" disabled={busy === o.id} onClick={() => run(o.id, () => updateOrderStatus(o.id, to))}>{label}</button>
             ))}
-            {CAN_CANCEL.includes(o.status) && (
+            {CAN_CANCEL.includes(o.status) && !(o.payment_method === 'card' && o.payment_status === 'paid') && (
               <button className="btn btn-danger btn-sm" disabled={busy === o.id}
                 onClick={() => window.confirm(`Cancel order #${o.order_number}? Stock will be returned.`) && run(o.id, () => updateOrderStatus(o.id, 'cancelled'))}>
                 Cancel order

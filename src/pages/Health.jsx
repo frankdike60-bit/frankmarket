@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { checkPaymentSetup } from '../lib/api/payments.js'
 
 // Live self-test. Every check below talks to the REAL Supabase project (no simulated data).
 // It only reads, or tries things that must be refused. Nothing is created or changed.
@@ -75,6 +76,12 @@ export default function Health() {
         await check('Admin statistics load', async () => {
           const { data, error } = await supabase.rpc('admin_stats')
           return { pass: !error && data && typeof data.customers === 'number', detail: error ? error.message : JSON.stringify(data) }
+        })
+      }
+      if (role === 'admin') {
+        await check('Paystack key is saved and accepted by Paystack', async () => {
+          const r = await checkPaymentSetup()
+          return { pass: r.paystack_accepts_key === true && (r.key_kind === 'test' || r.key_kind === 'live'), detail: `${r.key_kind} mode${r.paystack_message ? ': ' + r.paystack_message : ''}` }
         })
       }
       await check('You can read your own orders list (may be empty)', async () => {
