@@ -262,3 +262,17 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .neg { color: #b3261e; }
 .card.tight { padding: 10px 14px; }
 .small.notice, p.notice { background: #fff8e6; border: 1px solid #f3dfa5; border-radius: var(--radius); padding: 10px 12px; margin: 8px 0 12px; }
+
+/* Log in and Sign up stay visible in the top bar on phones (no need to open the menu) */
+.quick-auth { display: flex; align-items: center; gap: 8px; }
+.quick-login { font-weight: 700; font-size: .9rem; color: var(--green); padding: 8px 6px; border-radius: 8px; white-space: nowrap; }
+.quick-auth .btn { white-space: nowrap; }
+.nav .nav-auth { display: none; }
+@media (min-width: 768px) {
+  .quick-auth { display: none; }
+  .nav .nav-auth { display: inline-flex; }
+}
+@media (max-width: 380px) {
+  .header-row .brand { font-size: 0; gap: 0; }
+  .header-right { gap: 4px; }
+}

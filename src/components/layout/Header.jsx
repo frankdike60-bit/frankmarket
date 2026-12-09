@@ -28,6 +28,12 @@ export default function Header() {
         </Link>
 
         <div className="header-right">
+          {!user && (
+            <div className="quick-auth">
+              <Link to="/login" className="quick-login" onClick={close}>Log in</Link>
+              <Link to="/register" className="btn btn-primary btn-sm" onClick={close}>Sign up</Link>
+            </div>
+          )}
           {user && <NotificationBell onClick={close} />}
           {user && role !== 'admin' && (
             <Link to="/cart" className="cart-link" onClick={close} aria-label={`Cart, ${count} items`}>
@@ -44,8 +50,8 @@ export default function Header() {
           {!user && (
             <>
               <NavLink to="/sell" onClick={close}>Become a seller</NavLink>
-              <NavLink to="/login" onClick={close}>Log in</NavLink>
-              <Link to="/register" className="btn btn-primary btn-sm" onClick={close}>Sign up</Link>
+              <NavLink to="/login" className="nav-auth" onClick={close}>Log in</NavLink>
+              <Link to="/register" className="btn btn-primary btn-sm nav-auth" onClick={close}>Sign up</Link>
             </>
           )}
           {role === 'customer' && <NavLink to="/orders" onClick={close}>My orders</NavLink>}
