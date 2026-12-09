@@ -55,19 +55,23 @@ export function ProductImage({ path, alt, className = '' }) {
   const src = imageUrl(path)
   return src
     ? <img className={`product-img ${className}`} src={src} alt={alt || ''} loading="lazy" />
-    : <div className={`product-img placeholder ${className}`} aria-hidden="true"><Icon name="bag" size={36} /></div>
+    : <div className={`product-img placeholder ${className}`} aria-hidden="true"><Icon name="bag" size={34} /><span>No photo yet</span></div>
 }
 
 export function ProductCard({ product }) {
   const out = product.stock != null && product.stock <= 0
+  const low = !out && product.stock != null && product.stock <= 5
   return (
-    <Link to={`/product/${product.id}`} className="product-card">
-      <ProductImage path={product.image_path} alt={product.name} />
+    <Link to={`/product/${product.id}`} className={`product-card${out ? ' is-out' : ''}`}>
+      <div className="pc-media">
+        <ProductImage path={product.image_path} alt={product.name} />
+        {out && <span className="pc-tag pc-tag-out">Out of stock</span>}
+        {low && <span className="pc-tag pc-tag-low">Only {product.stock} left</span>}
+      </div>
       <div className="product-card-body">
         <h3>{product.name}</h3>
         <p className="price">{formatMoney(product.price, product.currency)}</p>
-        <p className="small muted">{product.seller_name}</p>
-        {out && <span className="badge badge-cancelled">Out of stock</span>}
+        {product.seller_name && <p className="pc-shop"><Icon name="store" size={13} /><span>{product.seller_name}</span></p>}
       </div>
     </Link>
   )
