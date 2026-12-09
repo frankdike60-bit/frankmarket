@@ -65,11 +65,11 @@ export default function MyOrders() {
     return () => clearInterval(t)
   }, [reload])
 
-  async function payNow(o) {
+  async function payNow(o, channel) {
     setBusy(o.id)
     setActionError(null)
     try {
-      window.location.assign(await startCardPayment([o.id]))
+      window.location.assign(await startCardPayment([o.id], channel))
     } catch (e) {
       setActionError(e)
       setBusy(null)
@@ -97,7 +97,7 @@ export default function MyOrders() {
       <h1>My orders</h1>
       <ErrorBox error={error} onRetry={reload} />
       <ErrorBox error={actionError} />
-      {payError && <ErrorBox error={new Error(payError + ' Your order is saved: tap Pay now on it to try again.')} />}
+      {payError && <ErrorBox error={new Error(payError + ' Your order is saved: pay for it again from this page.')} />}
       {data && data.length === 0 && (
         <EmptyState title="No orders yet" action={<Link className="btn btn-primary" to="/shop">Start shopping</Link>}>
           Orders you place will show up here.
@@ -120,7 +120,7 @@ export default function MyOrders() {
             <div className="between small"><span>Delivery{o.delivery_free ? ' (free promotion)' : ''}</span><span>{o.delivery_free ? 'Free' : formatMoney(o.delivery_fee || 0, o.currency)}</span></div>
             <div className="between"><strong>Total</strong><strong>{formatMoney(o.total, o.currency)}</strong></div>
             <p className="small">
-              Payment: {paymentMethodLabel(o.payment_method)} · <StatusBadge status={o.payment_status} kind="payment" />
+              Payment: {paymentMethodLabel(o.payment_method, o.pay_channel)} · <StatusBadge status={o.payment_status} kind="payment" />
             </p>
             {o.payment_method === 'bank_transfer' && o.payment_status === 'unpaid' && o.status !== 'cancelled' && <BankDetails orderId={o.id} />}
             {o.status !== 'pending' && <OrderTracking order={o} delivery={info[o.id]} />}
@@ -137,7 +137,10 @@ export default function MyOrders() {
               ? <ComplaintForm order={o} existing={(complaints.data || []).find((c) => c.order_id === o.id)} onDone={complaints.reload} /> : null}
             <div className="actions">
               {o.payment_method === 'card' && o.payment_status === 'unpaid' && o.status === 'pending' && (
-                <button className="btn btn-primary btn-sm" disabled={busy === o.id} onClick={() => payNow(o)}>Pay now</button>
+                <>
+                  <button className="btn btn-primary btn-sm" disabled={busy === o.id} onClick={() => payNow(o, 'card')}>Pay by card</button>
+                  <button className="btn btn-outline btn-sm" disabled={busy === o.id} onClick={() => payNow(o, 'transfer')}>Pay by bank transfer</button>
+                </>
               )}
               {o.status === 'pending' && o.payment_status !== 'paid' && (
                 <button className="btn btn-outline btn-sm" disabled={busy === o.id} onClick={() => cancel(o)}>Cancel order</button>

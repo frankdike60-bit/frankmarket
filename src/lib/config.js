@@ -28,10 +28,15 @@ export const ORDER_STATUS = {
 
 export const PAYMENT_STATUS = { unpaid: 'Unpaid', paid: 'Paid', failed: 'Failed', refunded: 'Refunded' }
 
-// Only these two can be chosen at checkout.
+// Both are real Paystack payments, confirmed by the server. One payment covers products and delivery.
 export const PAYMENT_METHODS = {
-  bank_transfer: 'Bank transfer (pay into the seller’s account)',
   card: 'Card (secure payment by Paystack)',
+  transfer: 'Bank transfer (you get an account number from Paystack)',
 }
 
-export const paymentMethodLabel = (m) => (m === 'pay_on_delivery' ? 'Pay on delivery (old order)' : PAYMENT_METHODS[m] || m)
+export const paymentMethodLabel = (m, channel) => {
+  if (m === 'pay_on_delivery') return 'Pay on delivery (old order)'
+  if (m === 'bank_transfer') return 'Bank transfer to seller (old order)'
+  if (m === 'card') return channel === 'transfer' ? 'Bank transfer (Paystack)' : 'Card (Paystack)'
+  return m
+}

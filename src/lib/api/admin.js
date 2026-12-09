@@ -40,10 +40,16 @@ export const fetchAllOrders = () =>
     .then(ok)
 
 export const fetchUsers = () =>
-  supabase.from('profiles').select('id, role, full_name, email, phone, created_at').order('created_at', { ascending: false }).limit(300).then(ok)
+  supabase.from('profiles').select('id, role, full_name, email, phone, created_at, is_blocked, blocked_reason').order('created_at', { ascending: false }).limit(300).then(ok)
 
 export const saveCategory = (id, values) => supabase.from('categories').update(values).eq('id', id).then(ok)
 export const createCategory = (values) => supabase.from('categories').insert(values).then(ok)
 
 export const fetchAuditLog = () =>
   supabase.from('admin_audit_log').select('*').order('created_at', { ascending: false }).limit(50).then(ok)
+
+export const setCommission = (rate) => supabase.rpc('admin_set_commission', { p_rate: rate }).then(ok)
+export const setUserBlocked = (id, blocked, reason) => supabase.rpc('admin_set_user_blocked', { p_user: id, p_blocked: blocked, p_reason: reason || null }).then(ok)
+export const fetchFinanceSummary = () => supabase.rpc('admin_finance_summary').then(ok)
+export const fetchFinanceOrders = () => supabase.rpc('admin_finance_orders', { p_limit: 200 }).then(ok)
+export const expireUnpaidOrders = () => supabase.rpc('admin_expire_unpaid_orders', { p_hours: 24 }).then(ok)

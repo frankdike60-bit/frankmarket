@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAsync } from '../../lib/useAsync.js'
 import { deleteDeliveryRate, fetchDeliveryRates, fetchDeliverySettings, saveDeliveryRate, saveDeliverySettings } from '../../lib/api/delivery.js'
 import { formatMoney } from '../../lib/format.js'
+import { fetchFinanceSummary, setCommission } from '../../lib/api/admin.js'
 import { NG_STATES } from '../../components/DeliveryArea.jsx'
 import { EmptyState, ErrorBox, Field, Loading, Success } from '../../components/ui.jsx'
 
@@ -82,6 +83,30 @@ function RateForm({ rate, onDone, onCancel }) {
   )
 }
 
+function CommissionForm() {
+  const { data, reload } = useAsync(fetchFinanceSummary, [])
+  const [v, setV] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [ok, setOk] = useState(false)
+  if (!data) return null
+  const pct = Math.round(Number(data.commission_rate) * 1000) / 10
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setError(null); setOk(false)
+    try { await setCommission(Number(v) / 100); setOk(true); setV(''); reload() } catch (err) { setError(err) } finally { setBusy(false) }
+  }
+  return (
+    <form className="card form" onSubmit={save}>
+      <h2 className="h3">Commission</h2>
+      <p className="small muted">FrankMarket keeps this share of the <strong>products</strong> total on every order (never of the delivery fee). Now: <strong>{pct}%</strong>. A change applies to new orders only; old orders keep their rate.</p>
+      <Field label="New commission (%)" type="number" min="0" max="50" step="0.1" required value={v} onChange={(e) => { setOk(false); setV(e.target.value) }} />
+      <ErrorBox error={error} />
+      {ok && <Success>Commission updated for new orders.</Success>}
+      <button className="btn btn-primary btn-sm" disabled={busy || v === ''}>{busy ? 'Saving…' : 'Save commission'}</button>
+    </form>
+  )
+}
+
 export default function AdminPricing() {
   const settings = useAsync(fetchDeliverySettings, [])
   const rates = useAsync(fetchDeliveryRates, [])
@@ -98,6 +123,7 @@ export default function AdminPricing() {
   return (
     <>
       <ErrorBox error={settings.error || rates.error} onRetry={() => { settings.reload(); rates.reload() }} />
+      <CommissionForm />
       {s && <SettingsForm settings={s} onSaved={settings.reload} />}
       <h2 className="h3">Routes</h2>
       <p className="small muted">Prices by area. A shop in the “from” state delivering to the “to” state (and city) uses this route.</p>

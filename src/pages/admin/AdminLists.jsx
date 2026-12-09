@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAsync } from '../../lib/useAsync.js'
-import { createCategory, fetchAllOrders, fetchUsers, saveCategory } from '../../lib/api/admin.js'
+import { createCategory, fetchAllOrders, fetchUsers, saveCategory, setUserBlocked } from '../../lib/api/admin.js'
 import { fetchCategories } from '../../lib/api/catalog.js'
 import { ORDER_STATUS } from '../../lib/config.js'
 import { formatDate, formatMoney } from '../../lib/format.js'
@@ -35,17 +35,31 @@ export function AdminOrders() {
 
 export function AdminUsers() {
   const { data, loading, error, reload } = useAsync(fetchUsers, [])
+  const [busyId, setBusyId] = useState(null)
+  const [actionError, setActionError] = useState(null)
+  async function toggleBlock(u) {
+    let reason = null
+    if (!u.is_blocked) { reason = window.prompt(`Block ${u.full_name || u.email}? They will not be able to place orders. Reason:`, ''); if (reason === null) return }
+    setBusyId(u.id); setActionError(null)
+    try { await setUserBlocked(u.id, !u.is_blocked, reason); reload() } catch (e) { setActionError(e) } finally { setBusyId(null) }
+  }
   if (loading && !data) return <Loading />
   return (
     <>
       <p className="muted small">To make someone an administrator, change their role in the Supabase table editor. It cannot be done from inside the app on purpose.</p>
       <ErrorBox error={error} onRetry={reload} />
+      <ErrorBox error={actionError} />
       {(data || []).map((u) => (
         <div className="card row-card" key={u.id}>
           <div className="grow">
             <strong>{u.full_name || 'No name'}</strong> <span className={`badge ${u.role === 'admin' ? 'badge-shipped' : u.role === 'seller' ? 'badge-confirmed' : 'badge-pending'}`}>{u.role}</span>
+            {u.is_blocked && <span className="badge badge-cancelled">blocked</span>}
             <p className="small muted">{u.email} {u.phone ? `· ${u.phone}` : ''} · joined {formatDate(u.created_at)}</p>
+            {u.is_blocked && u.blocked_reason && <p className="small warn">Reason: {u.blocked_reason}</p>}
           </div>
+          {u.role !== 'admin' && (
+            <button className={`btn btn-sm ${u.is_blocked ? 'btn-primary' : 'btn-danger'}`} disabled={busyId === u.id} onClick={() => toggleBlock(u)}>{u.is_blocked ? 'Unblock' : 'Block'}</button>
+          )}
         </div>
       ))}
     </>

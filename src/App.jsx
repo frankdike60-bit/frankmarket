@@ -31,6 +31,7 @@ import AdminApplications from './pages/admin/AdminApplications.jsx'
 import AdminDelivery from './pages/admin/AdminDelivery.jsx'
 import RiderHome from './pages/rider/RiderHome.jsx'
 import RiderApply from './pages/rider/RiderApply.jsx'
+import AdminFinance from './pages/admin/AdminFinance.jsx'
 import AdminPricing from './pages/admin/AdminPricing.jsx'
 import AdminRiderApps from './pages/admin/AdminRiderApps.jsx'
 import AdminPayouts from './pages/admin/AdminPayouts.jsx'
@@ -96,6 +97,7 @@ export default function App() {
             <Route path="applications" element={<AdminApplications />} />
             <Route path="delivery" element={<AdminDelivery />} />
             <Route path="rider-applications" element={<AdminRiderApps />} />
+            <Route path="finance" element={<AdminFinance />} />
             <Route path="pricing" element={<AdminPricing />} />
             <Route path="payouts" element={<AdminPayouts />} />
             <Route path="complaints" element={<AdminComplaints />} />

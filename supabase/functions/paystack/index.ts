@@ -126,6 +126,23 @@ Deno.serve(async (req) => {
     return json({ key_kind: keyKind, paystack_accepts_key: r.ok, paystack_message: r.ok ? null : (r.data?.message ?? null) })
   }
 
+  // Admin: ask Paystack about every payment still "pending" (for example after a missed webhook) and settle each one.
+  if (body.action === 'reconcile') {
+    const { data: prof } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle()
+    if (prof?.role !== 'admin') return json({ error: 'forbidden' }, 403)
+    const { data: pend } = await admin.from('payments').select('reference').eq('status', 'pending').order('created_at', { ascending: false }).limit(40)
+    const results: Record<string, number> = { success: 0, failed: 0, pending: 0, error: 0, unknown: 0 }
+    for (const p of pend ?? []) {
+      const r = await verifyAndConfirm(p.reference)
+      results[r.status] = (results[r.status] ?? 0) + 1
+    }
+    const { data: w } = await admin.from('rider_withdrawals').select('reference').eq('status', 'processing').limit(40)
+    let transfers = 0
+    for (const x of w ?? []) { const r = await verifyTransfer(x.reference); if (r.status === 'success' || r.status === 'failed') transfers++ }
+    const { data: expired } = await admin.rpc('expire_unpaid_orders', { p_hours: 24 })
+    return json({ checked: (pend ?? []).length, results, transfers_settled: transfers, orders_expired: expired ?? 0 })
+  }
+
   if (body.action === 'init') {
     const orderIds: string[] = Array.isArray(body.order_ids) ? body.order_ids.filter((x: unknown) => typeof x === 'string') : []
     if (!orderIds.length || orderIds.length > 20) return json({ error: 'no_orders' }, 400)
@@ -139,15 +156,24 @@ Deno.serve(async (req) => {
       await admin.rpc('fail_card_payment', { p_reference: reference })
       return json({ error: 'seller_card_unavailable' }, 400)
     }
+    // Card or bank transfer: both are paid through Paystack and verified by the server the same way.
+    let channel: string = body.channel === 'transfer' || body.channel === 'card' ? body.channel : ''
+    if (!channel) {
+      const { data: rows } = await admin.from('orders').select('pay_channel').in('id', orderIds)
+      channel = (rows ?? []).length && (rows ?? []).every((r: any) => r.pay_channel === 'transfer') ? 'transfer' : 'card'
+    }
+    // Orders nobody paid for do not hold stock forever (a payment started in the last 3 hours protects an order).
+    admin.rpc('expire_unpaid_orders', { p_hours: 24 }).then(() => {}, () => {})
     const init = await paystack('/transaction/initialize', {
       method: 'POST',
       body: JSON.stringify({
         email: user.email, amount: pay.amount_kobo, currency: 'NGN', reference,
+        channels: [channel === 'transfer' ? 'bank_transfer' : 'card'],
         callback_url: SITE_URL + '/payment/return',
         // Paystack pays each seller their share directly; the rest (FrankMarket's commission) stays with us.
         // bearer_type 'account': FrankMarket, not the seller, pays Paystack's processing fee.
         split: { type: 'flat', bearer_type: 'account', currency: 'NGN', name: reference, subaccounts: pay.splits },
-        metadata: { customer_id: user.id, order_ids: orderIds },
+        metadata: { customer_id: user.id, order_ids: orderIds, channel },
       }),
     })
     if (!init.ok) {

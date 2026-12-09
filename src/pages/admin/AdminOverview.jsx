@@ -16,9 +16,10 @@ export default function AdminOverview() {
         <Link to="/admin/applications" className="stat stat-alert"><strong>{data.apps}</strong><span>Seller applications waiting for you</span></Link>
         <Link to="/admin/requests" className="stat"><strong>{s.plan_requests_pending}</strong><span>Plan requests</span></Link>
         <Link to="/admin/sellers" className="stat"><strong>{s.sellers_active}</strong><span>Active shops</span></Link>
+        <Link to="/admin/finance" className="stat"><strong>Finance</strong><span>Earnings, payouts and paid orders</span></Link>
         <Link to="/admin/users" className="stat"><strong>{s.customers}</strong><span>Customers</span></Link>
         <Link to="/admin/orders" className="stat"><strong>{s.orders}</strong><span>Orders ({s.orders_pending} pending)</span></Link>
-        <div className="stat"><strong>{formatMoney(s.sales_total)}</strong><span>Order value (not cancelled)</span></div>
+        <div className="stat"><strong>{formatMoney(s.sales_total)}</strong><span>Order value incl. delivery (not cancelled)</span></div>
         <div className="stat"><strong>{formatMoney(s.commission_total || 0)}</strong><span>Your commission ({Math.round(Number(s.commission_rate || 0) * 1000) / 10}%, not cancelled)</span></div>
         <div className="stat"><strong>{formatMoney(s.commission_on_paid || 0)}</strong><span>Commission on paid orders</span></div>
         <div className="stat"><strong>{s.products}</strong><span>Live products</span></div>

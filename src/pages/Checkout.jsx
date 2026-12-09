@@ -22,7 +22,6 @@ export default function Checkout() {
   const [area, setArea] = useState(() => loadArea(profile))
   const sig = cart.items.map((i) => i.id + ':' + i.quantity).join(',')
   const dq = useDeliveryQuote(area, sig)
-  const fee = Number(dq.quote?.delivery_total || 0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
@@ -34,19 +33,8 @@ export default function Checkout() {
     fetchCartPaymentOptions().then((o) => { if (!stop && o) setOptions(o) }).catch(() => {})
     return () => { stop = true }
   }, [cartSize])
-  useEffect(() => {
-    if (options[f.paymentMethod] === false) {
-      const other = f.paymentMethod === 'card' ? 'bank_transfer' : 'card'
-      if (options[other] !== false) setF((s) => ({ ...s, paymentMethod: other }))
-    }
-  }, [options, f.paymentMethod])
-  // A delivery fee is collected by Paystack together with the products, so bank transfer is only offered when the fee is zero.
-  const bankOk = options.bank_transfer !== false && fee === 0 && !!dq.quote
   const cardOk = options.card !== false
-  useEffect(() => {
-    if (f.paymentMethod === 'bank_transfer' && !bankOk && cardOk) setF((s) => ({ ...s, paymentMethod: 'card' }))
-  }, [bankOk, cardOk, f.paymentMethod])
-  const noPayment = !cardOk && !bankOk
+  const noPayment = !cardOk
   const quoteReady = !!dq.quote && !dq.error
 
   if (cart.loading && cart.items.length === 0) return <Loading />
@@ -67,24 +55,16 @@ export default function Checkout() {
     setError(null)
     try {
       const orders = await placeOrder({ ...f, state: area.state, city: area.city.trim(), placedVia })
-      if (f.paymentMethod === 'card') {
-        // Orders are saved (unpaid) first; then the customer is sent to Paystack to pay.
-        await cart.refresh()
-        try {
-          const url = await startCardPayment(orders.map((o) => o.order_id))
-          window.location.assign(url)
-          return
-        } catch (payErr) {
-          navigate('/orders', { replace: true, state: { payError: payErr.message } })
-          return
-        }
-      }
-      const enriched = orders.map((o) => ({
-        ...o, delivery_name: f.name, delivery_phone: f.phone, delivery_address: f.address,
-      }))
-      sessionStorage.setItem('fm_last_orders', JSON.stringify(enriched))
+      // Orders are saved (unpaid) first; then the customer is sent to Paystack to pay for products and delivery together.
       await cart.refresh()
-      navigate('/checkout/done', { replace: true, state: { orders: enriched, via: placedVia } })
+      try {
+        const url = await startCardPayment(orders.map((o) => o.order_id), f.paymentMethod)
+        window.location.assign(url)
+        return
+      } catch (payErr) {
+        navigate('/orders', { replace: true, state: { payError: payErr.message } })
+        return
+      }
     } catch (err) {
       setError(err)
       cart.refresh()
@@ -110,19 +90,15 @@ export default function Checkout() {
           <h2 className="h3">Payment</h2>
           {Object.entries(PAYMENT_METHODS).map(([value, label]) => (
             <label className="radio" key={value}>
-              <input type="radio" name="pay" value={value} checked={f.paymentMethod === value} onChange={set('paymentMethod')} disabled={value === 'card' ? !cardOk : !bankOk} />
-              <span>{label}
-                {value === 'card' && !cardOk && <span className="small muted"> — not available: a seller in your cart has not set this up yet</span>}
-                {value === 'bank_transfer' && options.bank_transfer !== false && fee > 0 && <span className="small muted"> — not available when delivery is charged, because delivery is paid to FrankMarket by card</span>}
-                {value === 'bank_transfer' && options.bank_transfer === false && <span className="small muted"> — not available: a seller in your cart has not set this up yet</span>}</span>
+              <input type="radio" name="pay" value={value} checked={f.paymentMethod === value} onChange={set('paymentMethod')} disabled={!cardOk} />
+              <span>{label}{!cardOk && <span className="small muted"> — not available: a seller in your cart has not set this up yet</span>}</span>
             </label>
           ))}
           {noPayment && <p className="alert alert-error">A seller in your cart has not finished setting up payments yet, so this order cannot be paid for right now. Please try again later or remove that seller’s items.</p>}
-          {f.paymentMethod === 'card' ? (
-            <p className="small muted">You will be taken to Paystack's secure page to pay with your card. FrankMarket never sees your card details.</p>
-          ) : (
-            <p className="small muted">After you place the order you will see the seller’s bank details. Transfer the money, then the seller marks your order as paid.</p>
-          )}
+          <p className="small muted">{f.paymentMethod === 'card'
+            ? 'You will be taken to Paystack’s secure page to pay with your card. FrankMarket never sees your card details.'
+            : 'Paystack will show you a bank account number to transfer to. Your order is confirmed automatically when the transfer arrives. Pay the exact amount shown.'}
+            {' '}One payment covers your products and the delivery fee.</p>
         </div>
 
         <div className="card summary">
@@ -134,14 +110,7 @@ export default function Checkout() {
         </div>
 
         <ErrorBox error={error} />
-        {f.paymentMethod === 'card' ? (
-          <button className="btn btn-primary btn-block" disabled={busy || noPayment || !quoteReady}>{busy ? 'Please wait…' : quoteReady ? `Pay ${formatMoney(dq.quote.total, cart.currency)} with card` : 'Choose your delivery state'}</button>
-        ) : (
-          <>
-            <button className="btn btn-primary btn-block" disabled={busy || noPayment || !quoteReady}>{busy ? 'Placing order…' : 'Place order'}</button>
-            <p className="small muted center-text">Your order is saved here and the seller sees it in their dashboard.</p>
-          </>
-        )}
+        <button className="btn btn-primary btn-block" disabled={busy || noPayment || !quoteReady}>{busy ? 'Please wait…' : quoteReady ? `Pay ${formatMoney(dq.quote.total, cart.currency)} ${f.paymentMethod === 'card' ? 'with card' : 'by bank transfer'}` : 'Choose your delivery state'}</button>
       </form>
     </section>
   )

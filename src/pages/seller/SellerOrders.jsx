@@ -81,7 +81,7 @@ export default function SellerOrders() {
             {o.note && <div className="small muted">Note: {o.note}</div>}
           </div>
           <p className="small">
-            {paymentMethodLabel(o.payment_method)} · <StatusBadge status={o.payment_status} kind="payment" />
+            {paymentMethodLabel(o.payment_method, o.pay_channel)} · <StatusBadge status={o.payment_status} kind="payment" />
             {o.payment_reference && <span className="muted"> · ref {o.payment_reference}</span>}
           </p>
           {['confirmed', 'processing', 'shipped', 'delivered'].includes(o.status) && (

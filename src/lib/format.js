@@ -49,7 +49,7 @@ export function buildOrderMessage(o) {
     ...lines,
     '',
     `Total: ${formatMoney(o.total, o.currency)}`,
-    `Payment: ${paymentMethodLabel(o.payment_method)}`,
+    `Payment: ${paymentMethodLabel(o.payment_method, o.pay_channel)}`,
     `Deliver to: ${o.delivery_name}, ${o.delivery_phone}, ${o.delivery_address}`,
   ].join('\n')
 }
@@ -115,6 +115,9 @@ export function friendlyError(err) {
   if (msg.includes('rate_needs_fee_or_distance')) return 'Enter a distance or a fixed fee.'
   if (msg.includes('rate_not_found')) return 'That rate no longer exists.'
   if (msg.includes('duplicate key') && msg.includes('delivery_rates')) return 'A rate for that area already exists. Edit it instead.'
+  if (msg.includes('account_blocked')) return 'This account cannot place orders. Contact FrankMarket support.'
+  if (msg.includes('invalid_commission')) return 'Enter a rate between 0% and 50%.'
+  if (msg.includes('cannot_block_admin')) return 'An administrator account cannot be blocked.'
   if (msg.includes('Password should be')) return 'Choose a longer password (at least 8 characters).'
   if (msg.includes('row-level security') || msg.includes('permission denied') || msg.includes('forbidden')) {
     return 'You are not allowed to do that.'

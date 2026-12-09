@@ -22,8 +22,8 @@ async function callPayments(body) {
 }
 
 // Returns the Paystack page address; the caller sends the customer there.
-export async function startCardPayment(orderIds) {
-  const data = await callPayments({ action: 'init', order_ids: orderIds })
+export async function startCardPayment(orderIds, channel) {
+  const data = await callPayments({ action: 'init', order_ids: orderIds, ...(channel ? { channel } : {}) })
   if (!data?.authorization_url) throw new Error('Could not start the card payment. Please try again.')
   return data.authorization_url
 }
@@ -32,4 +32,5 @@ export async function startCardPayment(orderIds) {
 export const verifyCardPayment = (reference) => callPayments({ action: 'verify', reference })
 
 // Admin helper: checks the server's Paystack key without revealing it.
+export const reconcilePayments = () => callPayments({ action: 'reconcile' })
 export const checkPaymentSetup = () => callPayments({ action: 'health' })
