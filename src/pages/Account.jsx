@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { ErrorBox, Field, Success } from '../components/ui.jsx'
 
 export default function Account() {
-  const { user, profile, role, refresh, signOut } = useAuth()
+  const { user, profile, role, rider, refresh, signOut } = useAuth()
   const [f, setF] = useState({
     full_name: profile?.full_name || '', phone: profile?.phone || '',
     address_line: profile?.address_line || '', city: profile?.city || '', state: profile?.state || '',
@@ -55,6 +55,13 @@ export default function Account() {
             <p className="small muted">{latest?.status === 'rejected' ? 'Your last application was not approved. You can apply again.' : 'Own a business? Apply to become a seller. FrankMarket approves every seller.'}</p>
           )}
           <Link to="/sell" className="btn btn-outline btn-sm">{latest?.status === 'pending' ? 'View application' : 'Become a seller'}</Link>
+        </div>
+      )}
+      {role === 'customer' && !rider && (
+        <div className="card">
+          <h2 className="h3">Deliver with FrankMarket</h2>
+          <p className="small muted">Apply to become a delivery rider. FrankMarket verifies every rider and pays you for each confirmed delivery.</p>
+          <Link to="/rider/apply" className="btn btn-outline btn-sm">Become a rider</Link>
         </div>
       )}
       <form onSubmit={saveProfile} className="form card">

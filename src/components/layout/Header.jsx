@@ -57,6 +57,7 @@ export default function Header() {
             </>
           )}
           {rider && <NavLink to="/rider" onClick={close}>Rider dashboard</NavLink>}
+          {role === 'customer' && !rider && <NavLink to="/rider/apply" onClick={close}>Become a rider</NavLink>}
           {role === 'admin' && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
           {user && <NavLink to="/account" onClick={close}>Account</NavLink>}
           {user && <button className="btn btn-outline btn-sm" onClick={logout}>Log out</button>}

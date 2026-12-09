@@ -250,3 +250,15 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .rider-head .dash-title { margin: 0; }
 .notif { display: grid; gap: 2px; margin: 8px 0; }
 .notif-new { border-color: #bfe3d4; background: #f3fbf7; }
+
+/* ---- delivery charges, codes, rider money ---- */
+.area-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .area-picker { grid-template-columns: 1fr; } }
+.fee-summary { display: grid; gap: 6px; }
+.fee-summary .total-line { border-top: 1px solid var(--line, #e3e8e4); padding-top: 8px; margin-top: 2px; }
+.code-box { display: grid; gap: 4px; justify-items: center; text-align: center; background: var(--green-soft); border: 1px dashed var(--green); border-radius: var(--radius); padding: 12px; margin: 10px 0; }
+.code-box .code { font-size: 1.8rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; color: var(--green); }
+.pos { color: #1b7a3d; }
+.neg { color: #b3261e; }
+.card.tight { padding: 10px 14px; }
+.small.notice, p.notice { background: #fff8e6; border: 1px solid #f3dfa5; border-radius: var(--radius); padding: 10px 12px; margin: 8px 0 12px; }

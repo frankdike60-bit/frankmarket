@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAsync } from '../../lib/useAsync.js'
 import {
-  assignRider, fetchDeliveries, fetchDeliveryQueue, fetchRidersOverview, riderPhotoUrl, saveRider, setRiderActive, uploadRiderPhoto,
+  assignRider, completeDeliveryByAdmin, reinstateRider, suspendRider, fetchDeliveries, fetchDeliveryQueue, fetchRidersOverview, riderPhotoUrl, saveRider, uploadRiderPhoto,
 } from '../../lib/api/delivery.js'
 import { formatDate, formatMoney, whatsappLink } from '../../lib/format.js'
 import { EmptyState, ErrorBox, Field, Loading } from '../../components/ui.jsx'
@@ -102,7 +102,20 @@ export default function AdminDelivery() {
 
   async function toggle(r) {
     setBusy(r.id); setActionError(null)
-    try { await setRiderActive(r.id, !r.is_active); reloadAll() } catch (e) { setActionError(e) } finally { setBusy(null) }
+    try {
+      if (r.is_active) {
+        const reason = window.prompt(`Suspend ${r.full_name}? They will stop receiving deliveries and cannot withdraw. Reason (the rider sees it):`, '')
+        if (reason === null) return
+        await suspendRider(r.id, reason)
+      } else await reinstateRider(r.id)
+      reloadAll()
+    } catch (e) { setActionError(e) } finally { setBusy(null) }
+  }
+  async function forceComplete(d) {
+    const note = window.prompt(`Finish order #${d.order?.order_number} without the customer’s code? The rider is paid. Say why (kept in the audit log):`, '')
+    if (!note || !note.trim()) return
+    setBusy(d.id); setActionError(null)
+    try { await completeDeliveryByAdmin(d.id, note.trim()); reloadAll() } catch (e) { setActionError(e) } finally { setBusy(null) }
   }
 
   if ((queue.loading && !queue.data) || (deliveries.loading && !deliveries.data)) return <Loading />
@@ -116,9 +129,12 @@ export default function AdminDelivery() {
       {d.estimated_delivery_at && LIVE.includes(d.status) && <p className="small">ETA {formatDate(d.estimated_delivery_at)}</p>}
       {d.delivered_at && <p className="small">Delivered {formatDate(d.delivered_at)}</p>}
       {d.reject_reason && <p className="small muted">Reason: {d.reject_reason}</p>}
+      {d.status === 'delivered' && <p className="small muted">Rider earning {d.rider_earning != null ? formatMoney(d.rider_earning) : '—'}{d.confirmed_by_admin ? ' · confirmed by admin, not by code' : ' · confirmed with customer code'}</p>}
+      {['picked_up', 'on_the_way'].includes(d.status) && d.code_attempts > 0 && <p className="small warn">{d.code_attempts} wrong code attempt{d.code_attempts === 1 ? '' : 's'}{d.code_attempts >= 5 ? ' — locked' : ''}</p>}
       {LIVE.includes(d.status) && (
         <>
-          <div className="actions"><button className="btn btn-outline btn-sm" onClick={() => setPanel(panel === d.order_id ? null : d.order_id)}>Reassign rider</button></div>
+          <div className="actions"><button className="btn btn-outline btn-sm" onClick={() => setPanel(panel === d.order_id ? null : d.order_id)}>Reassign rider</button>
+            {['picked_up', 'on_the_way'].includes(d.status) && <button className="btn btn-outline btn-sm" disabled={busy === d.id} onClick={() => forceComplete(d)}>Confirm delivered (admin)</button>}</div>
           {panel === d.order_id && <AssignPanel orderId={d.order_id} riders={ridersList} currentRiderId={d.rider_id} onDone={() => { setPanel(null); reloadAll() }} onCancel={() => setPanel(null)} />}
         </>
       )}
@@ -171,7 +187,7 @@ export default function AdminDelivery() {
           {ridersList.length === 0 && !form && <EmptyState title="No riders yet">Add your first delivery rider.</EmptyState>}
           {ridersList.map((r) => {
             const photo = riderPhotoUrl(r.photo_path)
-            const state = !r.is_active ? ['Inactive', 'badge-cancelled'] : r.active_deliveries > 0 ? ['Busy', 'badge-pending'] : ['Available', 'badge-delivered']
+            const state = !r.is_active ? [r.verified_at ? 'Suspended' : 'Inactive', 'badge-cancelled'] : r.active_deliveries > 0 ? ['Busy', 'badge-pending'] : ['Available', 'badge-delivered']
             return (
               <div className="card" key={r.id}>
                 <div className="rider-card">
@@ -179,10 +195,11 @@ export default function AdminDelivery() {
                   <div className="rider-info">
                     <div className="between"><strong>{r.full_name}</strong><span className={`badge ${state[1]}`}>{state[0]}</span></div>
                     <span className="small muted">{r.email} · {r.phone}{r.vehicle ? ` · ${r.vehicle}` : ''}</span>
-                    <span className="small muted">{r.active_deliveries} in progress · {r.completed_deliveries} completed</span>
+                    <span className="small muted">{r.active_deliveries} in progress · {r.completed_deliveries} completed · balance {formatMoney(r.balance)}{r.verified_at ? ' · verified' : ''}</span>
+                    {r.suspended_reason && <span className="small warn">Suspended: {r.suspended_reason}</span>}
                     <div className="actions">
                       <button className="btn btn-outline btn-sm" onClick={() => setForm(r)}>Edit</button>
-                      <button className={`btn btn-sm ${r.is_active ? 'btn-danger' : 'btn-primary'}`} disabled={busy === r.id} onClick={() => toggle(r)}>{r.is_active ? 'Deactivate' : 'Activate'}</button>
+                      <button className={`btn btn-sm ${r.is_active ? 'btn-danger' : 'btn-primary'}`} disabled={busy === r.id} onClick={() => toggle(r)}>{r.is_active ? 'Suspend' : 'Reinstate'}</button>
                       <a className="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer" href={whatsappLink(r.whatsapp_number)}>WhatsApp</a>
                     </div>
                   </div>

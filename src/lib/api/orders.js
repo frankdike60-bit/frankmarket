@@ -28,6 +28,7 @@ export const placeOrder = (form) =>
     .rpc('place_order', {
       p_delivery_name: form.name, p_delivery_phone: form.phone, p_delivery_address: form.address,
       p_note: form.note || null, p_payment_method: form.paymentMethod, p_placed_via: form.placedVia,
+      p_delivery_state: form.state || null, p_delivery_city: form.city || null,
     })
     .then(ok)
 

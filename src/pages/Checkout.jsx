@@ -8,6 +8,7 @@ import { fetchCartPaymentOptions } from '../lib/api/payouts.js'
 import { PAYMENT_METHODS } from '../lib/config.js'
 import { formatMoney } from '../lib/format.js'
 import { ErrorBox, Field, Loading } from '../components/ui.jsx'
+import { AreaPicker, FeeSummary, loadArea, useDeliveryQuote } from '../components/DeliveryArea.jsx'
 
 export default function Checkout() {
   const { profile } = useAuth()
@@ -18,6 +19,10 @@ export default function Checkout() {
     address: [profile?.address_line, profile?.city, profile?.state].filter(Boolean).join(', '),
     note: '', paymentMethod: 'card',
   })
+  const [area, setArea] = useState(() => loadArea(profile))
+  const sig = cart.items.map((i) => i.id + ':' + i.quantity).join(',')
+  const dq = useDeliveryQuote(area, sig)
+  const fee = Number(dq.quote?.delivery_total || 0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
@@ -35,7 +40,14 @@ export default function Checkout() {
       if (options[other] !== false) setF((s) => ({ ...s, paymentMethod: other }))
     }
   }, [options, f.paymentMethod])
-  const noPayment = options.card === false && options.bank_transfer === false
+  // A delivery fee is collected by Paystack together with the products, so bank transfer is only offered when the fee is zero.
+  const bankOk = options.bank_transfer !== false && fee === 0 && !!dq.quote
+  const cardOk = options.card !== false
+  useEffect(() => {
+    if (f.paymentMethod === 'bank_transfer' && !bankOk && cardOk) setF((s) => ({ ...s, paymentMethod: 'card' }))
+  }, [bankOk, cardOk, f.paymentMethod])
+  const noPayment = !cardOk && !bankOk
+  const quoteReady = !!dq.quote && !dq.error
 
   if (cart.loading && cart.items.length === 0) return <Loading />
   if (cart.items.length === 0) {
@@ -54,7 +66,7 @@ export default function Checkout() {
     setBusy(true)
     setError(null)
     try {
-      const orders = await placeOrder({ ...f, placedVia })
+      const orders = await placeOrder({ ...f, state: area.state, city: area.city.trim(), placedVia })
       if (f.paymentMethod === 'card') {
         // Orders are saved (unpaid) first; then the customer is sent to Paystack to pay.
         await cart.refresh()
@@ -89,6 +101,7 @@ export default function Checkout() {
           <h2 className="h3">Delivery details</h2>
           <Field label="Full name" required value={f.name} onChange={set('name')} maxLength={100} autoComplete="name" />
           <Field label="Phone number" required inputMode="tel" value={f.phone} onChange={set('phone')} maxLength={30} autoComplete="tel" />
+          <AreaPicker area={area} onChange={setArea} idPrefix="co" />
           <Field label="Delivery address" required value={f.address} onChange={set('address')} maxLength={400} autoComplete="street-address" hint="House number, street, city, state" />
           <Field label="Note to the seller (optional)" value={f.note} onChange={set('note')} maxLength={500} />
         </div>
@@ -97,8 +110,11 @@ export default function Checkout() {
           <h2 className="h3">Payment</h2>
           {Object.entries(PAYMENT_METHODS).map(([value, label]) => (
             <label className="radio" key={value}>
-              <input type="radio" name="pay" value={value} checked={f.paymentMethod === value} onChange={set('paymentMethod')} disabled={options[value] === false} />
-              <span>{label}{options[value] === false && <span className="small muted"> — not available: a seller in your cart has not set this up yet</span>}</span>
+              <input type="radio" name="pay" value={value} checked={f.paymentMethod === value} onChange={set('paymentMethod')} disabled={value === 'card' ? !cardOk : !bankOk} />
+              <span>{label}
+                {value === 'card' && !cardOk && <span className="small muted"> — not available: a seller in your cart has not set this up yet</span>}
+                {value === 'bank_transfer' && options.bank_transfer !== false && fee > 0 && <span className="small muted"> — not available when delivery is charged, because delivery is paid to FrankMarket by card</span>}
+                {value === 'bank_transfer' && options.bank_transfer === false && <span className="small muted"> — not available: a seller in your cart has not set this up yet</span>}</span>
             </label>
           ))}
           {noPayment && <p className="alert alert-error">A seller in your cart has not finished setting up payments yet, so this order cannot be paid for right now. Please try again later or remove that seller’s items.</p>}
@@ -113,15 +129,16 @@ export default function Checkout() {
           {cart.items.map((i) => (
             <div className="between small" key={i.id}><span>{i.quantity} × {i.product.name}</span><span>{formatMoney(i.quantity * i.product.price, i.product.currency)}</span></div>
           ))}
-          <div className="between"><strong>Total</strong><strong>{formatMoney(cart.total, cart.currency)}</strong></div>
+          <hr />
+          <FeeSummary subtotal={cart.total} currency={cart.currency} quote={dq.quote} loading={dq.loading} error={dq.error} needArea={!area.state} />
         </div>
 
         <ErrorBox error={error} />
         {f.paymentMethod === 'card' ? (
-          <button className="btn btn-primary btn-block" disabled={busy || noPayment}>{busy ? 'Please wait…' : `Pay ${formatMoney(cart.total, cart.currency)} with card`}</button>
+          <button className="btn btn-primary btn-block" disabled={busy || noPayment || !quoteReady}>{busy ? 'Please wait…' : quoteReady ? `Pay ${formatMoney(dq.quote.total, cart.currency)} with card` : 'Choose your delivery state'}</button>
         ) : (
           <>
-            <button className="btn btn-primary btn-block" disabled={busy || noPayment}>{busy ? 'Placing order…' : 'Place order'}</button>
+            <button className="btn btn-primary btn-block" disabled={busy || noPayment || !quoteReady}>{busy ? 'Placing order…' : 'Place order'}</button>
             <p className="small muted center-text">Your order is saved here and the seller sees it in their dashboard.</p>
           </>
         )}

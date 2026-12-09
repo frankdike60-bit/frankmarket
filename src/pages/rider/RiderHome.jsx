@@ -5,6 +5,8 @@ import { fetchRiderDeliveries, riderUpdateDelivery, riderPhotoUrl } from '../../
 import { formatDate, formatMoney, whatsappLink, normalizePhone } from '../../lib/format.js'
 import { EmptyState, ErrorBox, Loading } from '../../components/ui.jsx'
 import { Icon } from '../../components/Icons.jsx'
+import RiderEarnings from './RiderEarnings.jsx'
+import RiderProfile from './RiderProfile.jsx'
 
 const LIVE = ['assigned', 'accepted', 'picked_up', 'on_the_way']
 const LABEL = { assigned: 'New delivery', accepted: 'Accepted', picked_up: 'Picked up', on_the_way: 'On the way', delivered: 'Delivered', rejected: 'Rejected', reassigned: 'Reassigned', cancelled: 'Cancelled' }
@@ -18,6 +20,7 @@ export default function RiderHome() {
   const [busy, setBusy] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [eta, setEta] = useState({})
+  const [codes, setCodes] = useState({})
 
   // New assignments appear without reloading: refresh every 20 seconds.
   useEffect(() => {
@@ -28,7 +31,14 @@ export default function RiderHome() {
   async function act(d, action, extra = {}) {
     setBusy(d.delivery_id); setActionError(null)
     try {
-      await riderUpdateDelivery(d.delivery_id, action, { etaMinutes: Number(eta[d.delivery_id]) || null, ...extra })
+      const res = await riderUpdateDelivery(d.delivery_id, action, { etaMinutes: Number(eta[d.delivery_id]) || null, ...extra })
+      if (res && res.ok === false) {
+        setCodes((s) => ({ ...s, [d.delivery_id]: '' }))
+        setActionError(new Error(res.error === 'code_locked' ? 'code_locked' : 'wrong_code'))
+        reload()
+        return
+      }
+      setCodes((s) => ({ ...s, [d.delivery_id]: '' }))
       reload()
     } catch (e) { setActionError(e) } finally { setBusy(null) }
   }
@@ -46,8 +56,14 @@ export default function RiderHome() {
       </div>
       <div className="chips">
         <button className={`chip ${tab === 'active' ? 'chip-on' : ''}`} onClick={() => setTab('active')}>Active ({all.filter((d) => LIVE.includes(d.status)).length})</button>
-        <button className={`chip ${tab === 'history' ? 'chip-on' : ''}`} onClick={() => setTab('history')}>History</button>
+        <button className={`chip ${tab === 'history' ? 'chip-on' : ''}`} onClick={() => setTab('history')}>History ({all.filter((d) => d.status === 'delivered').length} done)</button>
+        <button className={`chip ${tab === 'earnings' ? 'chip-on' : ''}`} onClick={() => setTab('earnings')}>Earnings</button>
+        <button className={`chip ${tab === 'profile' ? 'chip-on' : ''}`} onClick={() => setTab('profile')}>Profile</button>
       </div>
+      <p className="small notice">FrankMarket has already collected the delivery fee. Never ask a customer for money. If a customer is asked to pay you, they can report it.</p>
+      {tab === 'earnings' && <RiderEarnings />}
+      {tab === 'profile' && <RiderProfile />}
+      {(tab === 'active' || tab === 'history') && <>
       <ErrorBox error={error} onRetry={reload} />
       <ErrorBox error={actionError} />
       {rows.length === 0 && <EmptyState title={tab === 'active' ? 'No deliveries right now' : 'No past deliveries'}>{tab === 'active' ? 'When FrankMarket assigns you an order it will appear here.' : 'Completed and cancelled deliveries will be listed here.'}</EmptyState>}
@@ -57,7 +73,7 @@ export default function RiderHome() {
             <h2 className="h3">Order #{d.order_number}</h2>
             <span className={`badge ${BADGE[d.status]}`}>{LABEL[d.status]}</span>
           </div>
-          <p className="small muted">Assigned {formatDate(d.assigned_at)} · {formatMoney(d.total, d.currency)}</p>
+          <p className="small muted">Assigned {formatDate(d.assigned_at)} · You earn <strong>{formatMoney(d.your_earning, d.currency)}</strong> for this delivery</p>
           {d.customer_address && (
             <>
               <div className="box">
@@ -100,13 +116,24 @@ export default function RiderHome() {
             )}
             {d.status === 'accepted' && <button className="btn btn-primary btn-sm" disabled={busy === d.delivery_id} onClick={() => act(d, 'picked_up')}>Mark as picked up</button>}
             {d.status === 'picked_up' && <button className="btn btn-primary btn-sm" disabled={busy === d.delivery_id} onClick={() => act(d, 'on_the_way')}>I am on the way</button>}
-            {['picked_up', 'on_the_way'].includes(d.status) && (
-              <button className="btn btn-accent btn-sm" disabled={busy === d.delivery_id}
-                onClick={() => window.confirm(`Confirm that order #${d.order_number} was handed to the customer?`) && act(d, 'delivered')}>Mark as delivered</button>
-            )}
           </div>
+          {['picked_up', 'on_the_way'].includes(d.status) && (
+            d.code_locked
+              ? <p className="alert alert-warn">Too many wrong codes. FrankMarket support must confirm this delivery. Do not hand over any money.</p>
+              : (
+                <div className="box">
+                  <label className="field"><span className="field-label">Customer’s 6-digit delivery code</span>
+                    <input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" placeholder="______" value={codes[d.delivery_id] || ''}
+                      onChange={(e) => setCodes((s) => ({ ...s, [d.delivery_id]: e.target.value.replace(/\D/g, '') }))} />
+                    <span className="small muted">The customer shows this code in their FrankMarket app when they receive the parcel.</span></label>
+                  <button className="btn btn-accent btn-sm" disabled={busy === d.delivery_id || (codes[d.delivery_id] || '').length !== 6}
+                    onClick={() => act(d, 'delivered', { code: codes[d.delivery_id] })}>Confirm delivered</button>
+                </div>
+              )
+          )}
         </div>
       ))}
+      </>}
     </section>
   )
 }

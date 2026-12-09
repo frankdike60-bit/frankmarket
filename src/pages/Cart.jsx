@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAuth } from '../context/AuthContext.jsx'
+import { AreaPicker, FeeSummary, loadArea, useDeliveryQuote } from '../components/DeliveryArea.jsx'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
 import { formatMoney } from '../lib/format.js'
@@ -6,6 +8,10 @@ import { EmptyState, ErrorBox, Loading, ProductImage } from '../components/ui.js
 
 export default function Cart() {
   const cart = useCart()
+  const { profile } = useAuth()
+  const [area, setArea] = useState(() => loadArea(profile))
+  const sig = cart.items.map((i) => i.id + ':' + i.quantity).join(',')
+  const dq = useDeliveryQuote(area, sig)
   const [error, setError] = useState(null)
   const [busyId, setBusyId] = useState(null)
 
@@ -70,7 +76,9 @@ export default function Cart() {
         </div>
       ))}
       <div className="card summary">
-        <div className="between"><span>Total ({cart.count} item{cart.count === 1 ? '' : 's'})</span><strong>{formatMoney(cart.total, cart.currency)}</strong></div>
+        <h2 className="h3">Delivery</h2>
+        <AreaPicker area={area} onChange={setArea} idPrefix="cart" />
+        <FeeSummary subtotal={cart.total} currency={cart.currency} quote={dq.quote} loading={dq.loading} error={dq.error} needArea={!area.state} />
         {groups.size > 1 && <p className="small muted">Your items come from {groups.size} shops, so {groups.size} separate orders will be created.</p>}
         {unavailable
           ? <button className="btn btn-primary btn-block" disabled>Fix unavailable items to continue</button>

@@ -66,7 +66,8 @@ export default function SellerOrders() {
               <li key={i.id} className="between"><span>{i.quantity} × {i.product_name}</span><span>{formatMoney(i.unit_price * i.quantity, o.currency)}</span></li>
             ))}
           </ul>
-          <div className="between"><strong>Total</strong><strong>{formatMoney(o.total, o.currency)}</strong></div>
+          <div className="between"><strong>Products</strong><strong>{formatMoney(Number(o.total) - Number(o.delivery_fee || 0), o.currency)}</strong></div>
+          {Number(o.delivery_fee) > 0 && <p className="small muted">The customer also paid {formatMoney(o.delivery_fee, o.currency)} delivery to FrankMarket. A FrankMarket rider collects the parcel from you, so you do not handle delivery money.</p>}
           {Number(o.commission_rate) > 0 && (
             <>
               <div className="between small muted"><span>FrankMarket fee ({Math.round(Number(o.commission_rate) * 1000) / 10}%)</span><span>− {formatMoney(o.commission_amount, o.currency)}</span></div>

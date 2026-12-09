@@ -30,6 +30,11 @@ import BecomeSeller from './pages/BecomeSeller.jsx'
 import AdminApplications from './pages/admin/AdminApplications.jsx'
 import AdminDelivery from './pages/admin/AdminDelivery.jsx'
 import RiderHome from './pages/rider/RiderHome.jsx'
+import RiderApply from './pages/rider/RiderApply.jsx'
+import AdminPricing from './pages/admin/AdminPricing.jsx'
+import AdminRiderApps from './pages/admin/AdminRiderApps.jsx'
+import AdminPayouts from './pages/admin/AdminPayouts.jsx'
+import AdminComplaints from './pages/admin/AdminComplaints.jsx'
 import Notifications from './pages/Notifications.jsx'
 import Health from './pages/Health.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -51,6 +56,7 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="sell" element={<BecomeSeller />} />
+        <Route path="rider/apply" element={<RiderApply />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="reset-password" element={<ResetPassword />} />
 
@@ -89,6 +95,10 @@ export default function App() {
             <Route index element={<AdminOverview />} />
             <Route path="applications" element={<AdminApplications />} />
             <Route path="delivery" element={<AdminDelivery />} />
+            <Route path="rider-applications" element={<AdminRiderApps />} />
+            <Route path="pricing" element={<AdminPricing />} />
+            <Route path="payouts" element={<AdminPayouts />} />
+            <Route path="complaints" element={<AdminComplaints />} />
             <Route path="sellers" element={<AdminSellers />} />
             <Route path="requests" element={<AdminRequests />} />
             <Route path="plans" element={<AdminPlans />} />

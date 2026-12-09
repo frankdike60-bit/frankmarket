@@ -42,7 +42,7 @@ async function paystack(path: string, init?: RequestInit) {
     headers: { Authorization: 'Bearer ' + PAYSTACK_SECRET, 'Content-Type': 'application/json' },
   })
   const data = await res.json().catch(() => ({}))
-  return { ok: res.ok && data.status === true, data }
+  return { ok: res.ok && data.status === true, data, http: res.status }
 }
 
 // Ask Paystack what really happened, then update the database. Safe to run many times.
@@ -64,6 +64,22 @@ async function verifyAndConfirm(reference: string) {
   return { status: 'pending' } // ongoing / pending / queued
 }
 
+// Rider payouts. Ask Paystack what really happened to a transfer, then settle the withdrawal. Safe to repeat.
+async function verifyTransfer(reference: string) {
+  const r = await paystack('/transfer/verify/' + encodeURIComponent(reference))
+  if (!r.ok) return { status: 'unknown', message: r.data?.message ?? 'Could not reach Paystack' }
+  const t = r.data.data
+  if (t.status === 'success') {
+    const { data } = await admin.rpc('settle_withdrawal', { p_reference: reference, p_outcome: 'success', p_transfer_code: t.transfer_code ?? null, p_note: null })
+    return { status: 'success', settled: data }
+  }
+  if (t.status === 'failed' || t.status === 'reversed') {
+    const { data } = await admin.rpc('settle_withdrawal', { p_reference: reference, p_outcome: 'failed', p_transfer_code: null, p_note: t.reason ?? 'Transfer ' + t.status })
+    return { status: 'failed', settled: data }
+  }
+  return { status: 'pending' } // pending / processing / otp
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -83,6 +99,12 @@ Deno.serve(async (req) => {
       const r = await verifyAndConfirm(event.data.reference)
       // Unknown references (not ours) are ignored with 200 so Paystack does not keep retrying.
       return json({ received: true, result: r.status })
+    }
+    if (['transfer.success', 'transfer.failed', 'transfer.reversed'].includes(event?.event) && typeof event?.data?.reference === 'string') {
+      if (/^WD-[a-f0-9]{32}$/.test(event.data.reference)) {
+        const r = await verifyTransfer(event.data.reference)
+        return json({ received: true, result: r.status })
+      }
     }
     return json({ received: true })
   }
@@ -160,6 +182,80 @@ Deno.serve(async (req) => {
     const seen = new Set<string>()
     const unique = banks.filter((b) => (seen.has(b.code) ? false : (seen.add(b.code), true))).sort((a, b) => a.name.localeCompare(b.name))
     return json({ banks: unique, key_kind: keyKind })
+  }
+
+  // ---- Rider bank account (same checks as sellers: Paystack must resolve the name in live mode) ----
+  if (body.action === 'save_rider_payout') {
+    const bankCode = String(body.bank_code ?? '')
+    const accountNumber = String(body.account_number ?? '')
+    if (!/^[0-9]{2,6}$/.test(bankCode) || !/^[0-9]{10}$/.test(accountNumber)) return json({ error: 'bad_account' }, 400)
+    const resolved = await paystack('/bank/resolve?account_number=' + accountNumber + '&bank_code=' + bankCode)
+    let accountName: string, verified = false
+    if (resolved.ok) { accountName = resolved.data.data.account_name; verified = true }
+    else if (keyKind === 'test') accountName = String(body.account_name ?? '').trim().slice(0, 120)
+    else return json({ error: 'resolve_failed', message: resolved.data?.message ?? null }, 400)
+    if (!accountName) return json({ error: 'account_name_required' }, 400)
+    const { error } = await admin.rpc('save_rider_payout_account', {
+      p_user: user.id, p_bank_code: bankCode, p_bank_name: String(body.bank_name ?? '').slice(0, 100) || 'Bank',
+      p_account_number: accountNumber, p_account_name: accountName, p_verified: verified,
+    })
+    if (error) return json({ error: error.message.includes('withdrawal_already_open') ? 'withdrawal_already_open' : error.message.includes('not_a_rider') ? 'not_a_rider' : 'save_failed' }, 400)
+    return json({ saved: true, account_name: accountName, verified })
+  }
+
+  // ---- Admin: pay a rider withdrawal through Paystack Transfers ----
+  if (body.action === 'payout' || body.action === 'payout_check') {
+    const { data: prof } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle()
+    if (prof?.role !== 'admin') return json({ error: 'forbidden' }, 403)
+    const id = String(body.withdrawal_id ?? '')
+    if (!/^[0-9a-f-]{36}$/.test(id)) return json({ error: 'bad_request' }, 400)
+
+    if (body.action === 'payout_check') {
+      const { data: w } = await admin.from('rider_withdrawals').select('reference, status').eq('id', id).maybeSingle()
+      if (!w) return json({ error: 'withdrawal_not_found' }, 404)
+      if (w.status !== 'processing') return json({ status: w.status })
+      return json(await verifyTransfer(w.reference))
+    }
+
+    // The database lets only ONE caller claim a withdrawal, so two clicks can never send two transfers.
+    const { data: claim, error: cerr } = await admin.rpc('claim_withdrawal_for_transfer', { p_id: id, p_admin: user.id })
+    if (cerr) return json({ error: cerr.message.includes('withdrawal_not_open') ? 'withdrawal_not_open' : 'claim_failed' }, 409)
+    const release = () => admin.rpc('release_withdrawal_claim', { p_reference: claim.reference })
+
+    let recipient: string | null = claim.recipient_mode === keyKind ? claim.recipient_code : null
+    if (!recipient) {
+      const rec = await paystack('/transferrecipient', { method: 'POST', body: JSON.stringify({
+        type: 'nuban', name: claim.account_name, account_number: claim.account_number, bank_code: claim.bank_code, currency: 'NGN' }) })
+      if (!rec.ok) { await release(); return json({ error: 'recipient_failed', message: rec.data?.message ?? null }, 502) }
+      recipient = rec.data.data.recipient_code
+      const { data: wr } = await admin.from('rider_withdrawals').select('rider_id').eq('id', id).maybeSingle()
+      if (wr) await admin.rpc('save_rider_recipient', { p_rider: wr.rider_id, p_code: recipient, p_mode: keyKind })
+    }
+
+    let tr
+    try {
+      // The withdrawal reference is the transfer reference: Paystack refuses a second transfer with the same one.
+      tr = await paystack('/transfer', { method: 'POST', body: JSON.stringify({
+        source: 'balance', amount: claim.amount_kobo, recipient, reference: claim.reference, reason: 'FrankMarket rider earnings', currency: 'NGN' }) })
+    } catch {
+      // Network failure: we cannot know if Paystack got it. Stay "processing"; the admin presses Check status.
+      return json({ error: 'transfer_unconfirmed', message: 'The request may or may not have reached Paystack. Press Check status before doing anything else.' }, 502)
+    }
+    if (!tr.ok) {
+      if (tr.http >= 400 && tr.http < 500) { await release(); return json({ error: 'transfer_refused', message: tr.data?.message ?? null }, 400) }
+      return json({ error: 'transfer_unconfirmed', message: 'Paystack did not confirm. Press Check status before doing anything else.' }, 502)
+    }
+    const st = tr.data.data?.status
+    if (st === 'success') {
+      await admin.rpc('settle_withdrawal', { p_reference: claim.reference, p_outcome: 'success', p_transfer_code: tr.data.data.transfer_code ?? null, p_note: null })
+      return json({ status: 'success' })
+    }
+    if (st === 'failed' || st === 'reversed') {
+      await admin.rpc('settle_withdrawal', { p_reference: claim.reference, p_outcome: 'failed', p_transfer_code: null, p_note: 'Transfer ' + st })
+      return json({ status: 'failed' })
+    }
+    // pending / otp: Paystack finishes it and tells our webhook
+    return json({ status: st === 'otp' ? 'otp_required' : 'pending' })
   }
 
   if (body.action === 'resolve' || body.action === 'save_payout') {
