@@ -30,6 +30,7 @@ export default function SellerLayout() {
         <NavLink to="/seller/products">Products</NavLink>
         <NavLink to="/seller/orders">Orders</NavLink>
         <NavLink to="/seller/settings">Shop settings</NavLink>
+        <NavLink to="/seller/earnings">Earnings</NavLink>
         <NavLink to="/seller/payout">Payout account</NavLink>
         <NavLink to="/seller/plan">Plan</NavLink>
       </nav>}

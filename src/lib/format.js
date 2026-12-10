@@ -63,6 +63,12 @@ export function buildOrderMessage(o) {
 export function friendlyError(err) {
   const msg = String(err?.message || err || '')
   const after = (prefix) => msg.split(prefix)[1]?.replace(/^:\s*/, '').trim()
+  if (msg.includes('seller_open_orders')) return 'Your shop still has paid orders that are not delivered yet. Finish them first, then delete your account.'
+  if (msg.includes('open_orders')) return 'You still have an order in progress. Wait until it is delivered or cancelled, then delete your account.'
+  if (msg.includes('rider_open_deliveries')) return 'You still have a delivery in progress. Finish it first, then delete your account.'
+  if (msg.includes('rider_open_withdrawal')) return 'You have a withdrawal being processed. Wait until it is paid, then delete your account.'
+  if (msg.includes('rider_has_balance')) return 'You still have money in your rider wallet. Withdraw it first, then delete your account.'
+  if (msg.includes('admin_cannot_delete')) return 'Administrator accounts cannot be deleted here. Ask another administrator.'
   if (msg.includes('insufficient_stock')) return `Not enough stock for "${after('insufficient_stock')}". Lower the quantity in your cart.`
   if (msg.includes('product_unavailable')) return `"${after('product_unavailable')}" is no longer available. Remove it from your cart.`
   if (msg.includes('own_product')) return 'You cannot buy your own product.'

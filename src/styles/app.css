@@ -348,3 +348,26 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .auth-card > h1, .auth-card > .muted { text-align: center; }
 .auth-card .form { margin-top: 22px; }
 .auth-card form + p { margin-top: 20px; text-align: center; }
+
+/* Bottom tab bar (phones) */
+.bottom-nav { display: none; }
+@media (max-width: 767px) {
+  .bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(15,30,23,.07); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .bn-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; color: #8c9a92; font-size: .72rem; font-weight: 700; text-decoration: none; }
+  .bn-item.on { color: var(--green); }
+  .bn-plus { display: grid; place-items: center; width: 50px; height: 50px; margin-top: -22px; border-radius: 50%; color: #fff; background: var(--green); box-shadow: 0 6px 16px rgba(11,107,79,.35); border: 3px solid #fff; }
+  .bn-sell.on { color: var(--green); }
+}
+.danger-panel { border-color: #f0b7b1; background: #fff8f7; }
+.danger-panel .btn-danger { background: #c0392b; color: #fff; border-color: #c0392b; }
+.danger-panel .btn-danger:disabled { opacity: .45; }
+.tile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 18px 0; }
+.tile { display: grid; gap: 4px; align-content: start; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: var(--shadow-sm); color: var(--ink); text-decoration: none; min-height: 112px; transition: transform .15s ease, box-shadow .15s ease; }
+.tile:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.tile-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #e3f3ec; color: var(--green); margin-bottom: 6px; }
+.tile strong { font-size: .98rem; }
+.tile small { color: var(--muted); font-size: .8rem; }
+@media (min-width: 768px) { .tile-grid { grid-template-columns: repeat(3, 1fr); } }
+.stat-grid-pro .stat { padding: 12px 14px; }
+.stat-grid-pro .stat strong { font-size: 1.25rem; }

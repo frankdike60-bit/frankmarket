@@ -20,6 +20,7 @@ import ProductForm from './pages/seller/ProductForm.jsx'
 import SellerOrders from './pages/seller/SellerOrders.jsx'
 import SellerSettings from './pages/seller/SellerSettings.jsx'
 import SellerPlan from './pages/seller/SellerPlan.jsx'
+import SellerEarnings from './pages/seller/SellerEarnings.jsx'
 import AdminLayout from './pages/admin/AdminLayout.jsx'
 import AdminOverview from './pages/admin/AdminOverview.jsx'
 import AdminSellers from './pages/admin/AdminSellers.jsx'
@@ -87,6 +88,7 @@ export default function App() {
             <Route path="orders" element={<SellerOrders />} />
             <Route path="settings" element={<SellerSettings />} />
             <Route path="plan" element={<SellerPlan />} />
+            <Route path="earnings" element={<SellerEarnings />} />
             <Route path="payout" element={<SellerPayout />} />
           </Route>
         </Route>
