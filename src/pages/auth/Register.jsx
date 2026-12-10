@@ -1,17 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { ErrorBox, Field, NotConnected } from '../../components/ui.jsx'
 
 // Everyone registers as a customer. Selling is a separate, admin-approved application (/sell).
 export default function Register() {
-  const { configured, signUp } = useAuth()
+  const { configured, signUp, verifySignupCode, resendSignupCode } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [f, setF] = useState({ fullName: '', email: '', phone: '', password: '', confirm: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [needsConfirm, setNeedsConfirm] = useState(false)
+  const [code, setCode] = useState('')
+  const [info, setInfo] = useState(null)
+  const [wait, setWait] = useState(0)
+  useEffect(() => { if (wait <= 0) return undefined; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t) }, [wait])
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
 
   if (!configured) return <NotConnected />
@@ -28,7 +32,7 @@ export default function Register() {
         fullName: f.fullName.trim(), phone: f.phone.trim(),
       })
       if (signedIn) navigate(location.state?.from || '/', { replace: true })
-      else setNeedsConfirm(true)
+      else { setNeedsConfirm(true); setWait(60) }
     } catch (err) {
       setError(err)
     } finally {
@@ -36,11 +40,47 @@ export default function Register() {
     }
   }
 
+  async function onVerify(e) {
+    e.preventDefault()
+    setError(null); setInfo(null)
+    if (!/^\d{6,8}$/.test(code.trim())) return setError(new Error('Enter the code from your email (numbers only).'))
+    setBusy(true)
+    try {
+      await verifySignupCode(f.email, code)
+      navigate(location.state?.from || '/', { replace: true })
+    } catch (err) {
+      setError(new Error(/expired|invalid/i.test(err.message || '') ? 'That code is wrong or has expired. Check it, or tap "Send a new code".' : err.message))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onResend() {
+    setError(null); setInfo(null)
+    try {
+      await resendSignupCode(f.email)
+      setInfo('A new code was sent. Check your inbox and spam folder.')
+      setWait(60)
+    } catch (err) {
+      setError(err)
+    }
+  }
+
   if (needsConfirm) {
     return (
       <section className="container narrow auth-card">
-        <h1>Check your email</h1>
-        <p>We sent a confirmation link to <strong>{f.email}</strong>. Open it, then <Link to="/login" state={location.state}>log in</Link>.</p>
+        <h1>Enter your code</h1>
+        <p>We sent a verification code to <strong>{f.email}</strong>. Type it below to finish creating your account.</p>
+        <form onSubmit={onVerify} className="form">
+          <Field label="Verification code" inputMode="numeric" autoComplete="one-time-code" required maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+          <ErrorBox error={error} />
+          {info && <p className="small" role="status">{info}</p>}
+          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Checking…' : 'Verify and continue'}</button>
+        </form>
+        <p className="small muted">
+          Didn't get it? Check spam. <button type="button" className="link-btn" onClick={onResend} disabled={wait > 0}>{wait > 0 ? `Send a new code (${wait}s)` : 'Send a new code'}</button>
+        </p>
+        <p className="small muted">Wrong email? <button type="button" className="link-btn" onClick={() => { setNeedsConfirm(false); setCode(''); setError(null) }}>Go back</button></p>
       </section>
     )
   }

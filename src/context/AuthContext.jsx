@@ -95,6 +95,16 @@ export function AuthProvider({ children }) {
     return { signedIn: Boolean(data.session) }
   }, [])
 
+  // Email code flow: the code is typed in on the site (works with Supabase "Confirm email" on).
+  const verifySignupCode = useCallback(async (email, code) => {
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: String(code).trim(), type: 'signup' })
+    if (error) throw error
+  }, [])
+  const resendSignupCode = useCallback(async (email) => {
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() })
+    if (error) throw error
+  }, [])
+
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
   }, [])
@@ -105,9 +115,9 @@ export function AuthProvider({ children }) {
     () => ({
       configured: isSupabaseConfigured,
       session, user: session?.user ?? null, profile, seller, rider, role: profile?.role ?? null,
-      loading, signIn, signUp, signOut, refresh,
+      loading, signIn, signUp, verifySignupCode, resendSignupCode, signOut, refresh,
     }),
-    [session, profile, seller, rider, loading, signIn, signUp, signOut, refresh],
+    [session, profile, seller, rider, loading, signIn, signUp, verifySignupCode, resendSignupCode, signOut, refresh],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
