@@ -295,3 +295,8 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .pc-shop { margin: 4px 0 0; display: flex; align-items: center; gap: 5px; font-size: .75rem; color: #6b7d73; min-width: 0; }
 .pc-shop span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-shop svg { flex: none; }
+
+/* Logo */
+.brand-logo { width: 36px; height: 36px; border-radius: 10px; flex: none; display: block; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.footer-brand { display: inline-flex; align-items: center; gap: 8px; }
+.footer-brand img { border-radius: 8px; }

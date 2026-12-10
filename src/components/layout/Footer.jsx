@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="container footer-row">
         <div>
-          <strong>{APP_NAME}</strong>
+          <strong className="footer-brand"><img src="/brand-48.png" alt="" width="28" height="28" />{APP_NAME}</strong>
           <p className="muted small">Buy. Sell. Delivered.</p>
         </div>
         <div className="footer-links">

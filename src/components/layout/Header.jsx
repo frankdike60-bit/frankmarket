@@ -23,7 +23,7 @@ export default function Header() {
     <header className="site-header">
       <div className="container header-row">
         <Link to="/" className="brand" onClick={close}>
-          <span className="brand-mark"><Icon name="bag" size={18} /></span>
+          <img className="brand-logo" src="/brand-48.png" alt="" width="36" height="36" />
           {APP_NAME}
         </Link>
 
