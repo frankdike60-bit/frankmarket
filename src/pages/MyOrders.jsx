@@ -116,8 +116,9 @@ export default function MyOrders() {
                 <li key={i.id} className="between"><span>{i.quantity} × {i.product_name}</span><span>{formatMoney(i.unit_price * i.quantity, o.currency)}</span></li>
               ))}
             </ul>
-            <div className="between small"><span>Products</span><span>{formatMoney(Number(o.total) - Number(o.delivery_fee || 0), o.currency)}</span></div>
+            <div className="between small"><span>Products</span><span>{formatMoney(Number(o.total) - Number(o.delivery_fee || 0) - Number(o.buyer_protection_fee || 0), o.currency)}</span></div>
             <div className="between small"><span>Delivery{o.delivery_free ? ' (free promotion)' : ''}</span><span>{o.delivery_free ? 'Free' : formatMoney(o.delivery_fee || 0, o.currency)}</span></div>
+            {Number(o.buyer_protection_fee) > 0 && <div className="between small"><span>Buyer Protection</span><span>{formatMoney(o.buyer_protection_fee, o.currency)}</span></div>}
             <div className="between"><strong>Total</strong><strong>{formatMoney(o.total, o.currency)}</strong></div>
             <p className="small">
               Payment: {paymentMethodLabel(o.payment_method, o.pay_channel)} · <StatusBadge status={o.payment_status} kind="payment" />

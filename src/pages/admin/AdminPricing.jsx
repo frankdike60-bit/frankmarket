@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useAsync } from '../../lib/useAsync.js'
 import { deleteDeliveryRate, fetchDeliveryRates, fetchDeliverySettings, saveDeliveryRate, saveDeliverySettings } from '../../lib/api/delivery.js'
 import { formatMoney } from '../../lib/format.js'
-import { fetchFinanceSummary, setCommission } from '../../lib/api/admin.js'
+import { fetchBuyerProtection, fetchFinanceSummary, setBuyerProtection, setCommission } from '../../lib/api/admin.js'
 import { NG_STATES } from '../../components/DeliveryArea.jsx'
 import { EmptyState, ErrorBox, Field, Loading, Success } from '../../components/ui.jsx'
 
@@ -107,6 +107,33 @@ function CommissionForm() {
   )
 }
 
+function ProtectionForm() {
+  const { data, reload } = useAsync(fetchBuyerProtection, [])
+  const [pct, setPct] = useState(null)
+  const [flat, setFlat] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [ok, setOk] = useState(false)
+  if (!data) return null
+  const p = pct ?? data.buyer_protection_percent
+  const fl = flat ?? data.buyer_protection_flat
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setError(null); setOk(false)
+    try { await setBuyerProtection(Number(p), Number(fl)); setOk(true); setPct(null); setFlat(null); reload() } catch (err) { setError(err) } finally { setBusy(false) }
+  }
+  return (
+    <form className="card form" onSubmit={save}>
+      <h2 className="h3">Buyer Protection fee</h2>
+      <p className="small muted">Charged to the buyer on every order, together with the products and delivery. It is <strong>all yours</strong>: it never goes to the seller and no commission is taken from it. It is calculated as a percentage of the products plus an optional flat amount per order. Now: <strong>{Number(data.buyer_protection_percent)}%</strong> + <strong>{formatMoney(data.buyer_protection_flat)}</strong>. Both are 0 until you set them. A change applies to new orders only.</p>
+      <Field label="Percentage of products (%)" type="number" min="0" max="20" step="0.1" required value={p} onChange={(e) => { setOk(false); setPct(e.target.value) }} />
+      <Field label="Flat amount per order (₦)" type="number" min="0" max="100000" step="1" required value={fl} onChange={(e) => { setOk(false); setFlat(e.target.value) }} />
+      <ErrorBox error={error} />
+      {ok && <Success>Buyer Protection updated for new orders.</Success>}
+      <button className="btn btn-primary btn-sm" disabled={busy}>{busy ? 'Saving…' : 'Save Buyer Protection'}</button>
+    </form>
+  )
+}
+
 export default function AdminPricing() {
   const settings = useAsync(fetchDeliverySettings, [])
   const rates = useAsync(fetchDeliveryRates, [])
@@ -124,6 +151,7 @@ export default function AdminPricing() {
     <>
       <ErrorBox error={settings.error || rates.error} onRetry={() => { settings.reload(); rates.reload() }} />
       <CommissionForm />
+      <ProtectionForm />
       {s && <SettingsForm settings={s} onSaved={settings.reload} />}
       <h2 className="h3">Routes</h2>
       <p className="small muted">Prices by area. A shop in the “from” state delivering to the “to” state (and city) uses this route.</p>

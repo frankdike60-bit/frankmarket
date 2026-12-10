@@ -371,3 +371,52 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 @media (min-width: 768px) { .tile-grid { grid-template-columns: repeat(3, 1fr); } }
 .stat-grid-pro .stat { padding: 12px 14px; }
 .stat-grid-pro .stat strong { font-size: 1.25rem; }
+
+/* Checkout (reference-style, site colours) */
+.checkout-page { padding-bottom: 8px; }
+.co-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.co-head h1 { margin: 0; font-size: 1.5rem; }
+.co-head p { margin: 2px 0 0; font-size: .92rem; }
+.co-back { flex: none; background: none; border: 0; padding: 6px; color: var(--ink); cursor: pointer; transform: rotate(180deg); display: grid; place-items: center; }
+.co-fields { gap: 16px; }
+.area-picker { display: grid; gap: 16px; }
+.pick-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 16px; min-height: 66px; color: var(--muted); }
+.pick-card:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px #bfe3d4; }
+.pick-text { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.pick-label { font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pick-value { font-size: 1.05rem; color: var(--ink); }
+.pick-value.placeholder { color: var(--muted); }
+.pick-card select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; border: 0; }
+.pick-input input { border: 0; outline: 0; box-shadow: none; background: transparent; padding: 0; min-height: 0; font-size: 1.05rem; width: 100%; }
+.pay-methods .radio { display: flex; gap: 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 8px 0; }
+.pay-methods .radio.on { border-color: var(--green); background: #f1f8f4; }
+.order-summary { border-radius: 26px; padding: 18px; }
+.os-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.os-head h2 { margin: 0; font-size: 1.2rem; }
+.os-head p { margin: 2px 0 0; font-size: .92rem; }
+.os-ic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #e3efe9; color: var(--green); }
+.os-items { margin: 8px 0; display: grid; gap: 4px; }
+.fee-summary { gap: 12px; }
+.fee-row { display: flex; align-items: center; gap: 10px; }
+.fee-ic { flex: none; display: grid; place-items: center; width: 24px; color: var(--green); }
+.fee-name { flex: 1; color: var(--muted); }
+.fee-amt { font-weight: 700; text-align: right; }
+.covered-box { margin-top: 16px; border: 1.5px solid var(--line); border-radius: 22px; background: #f3f6f4; padding: 16px; }
+.covered { display: flex; gap: 12px; align-items: flex-start; }
+.covered-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; }
+.covered strong { font-size: 1.1rem; }
+.covered p { margin: 4px 0 0; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+.covered-box hr { margin: 14px 0; border: 0; border-top: 1px solid var(--line); }
+.co-warn { color: #c0392b; margin: 0 0 12px; font-size: .98rem; }
+.co-agree { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-size: .95rem; color: var(--muted); }
+.co-agree input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.co-box { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 2px solid #9aa9a1; background: #fff; color: transparent; }
+.co-agree input:checked + .co-box { background: var(--green); border-color: var(--green); color: #fff; }
+.co-agree input:focus-visible + .co-box { box-shadow: 0 0 0 3px #bfe3d4; }
+.co-agree a { color: var(--green); font-weight: 700; text-decoration: underline; }
+.pay-bar { position: sticky; bottom: 0; z-index: 30; background: #fff; margin: 4px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.pay-bar .btn { background: var(--green); border-color: var(--green); border-radius: 18px; min-height: 58px; font-size: 1.1rem; }
+.pay-bar .btn:disabled { opacity: .5; }
+.pay-hint { text-align: center; margin: 6px 0 0; }
+.terms h2 { margin-top: 22px; }
+.terms p { line-height: 1.55; }

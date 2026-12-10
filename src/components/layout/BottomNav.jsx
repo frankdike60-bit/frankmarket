@@ -11,6 +11,7 @@ export default function BottomNav() {
   const profileOn = ['/account', '/orders', '/seller', '/rider', '/admin', '/login', '/register', '/notifications']
     .some((p) => pathname === p || pathname.startsWith(p + '/'))
   const browseOn = pathname === '/shop' || pathname.startsWith('/store/') || pathname.startsWith('/product/')
+  if (pathname === '/checkout') return null   // the checkout has its own Pay now bar
   return (
     <nav className="bottom-nav" aria-label="Main">
       <NavLink to="/" end className={({ isActive }) => `bn-item${isActive ? ' on' : ''}`}>

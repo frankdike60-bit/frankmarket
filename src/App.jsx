@@ -40,6 +40,7 @@ import AdminComplaints from './pages/admin/AdminComplaints.jsx'
 import Notifications from './pages/Notifications.jsx'
 import Health from './pages/Health.jsx'
 import NotFound from './pages/NotFound.jsx'
+import Terms from './pages/Terms.jsx'
 import Support from './pages/Support.jsx'
 import SellerPayout from './pages/seller/SellerPayout.jsx'
 
@@ -55,6 +56,7 @@ export default function App() {
         <Route path="store/:slug" element={<Shop />} />
         <Route path="product/:id" element={<ProductDetail />} />
         <Route path="support" element={<Support />} />
+        <Route path="terms" element={<Terms />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="sell" element={<BecomeSeller />} />

@@ -27,6 +27,7 @@ const P = {
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   profile: 'M12 21a9 9 0 100-18 9 9 0 000 18zm0-9a3 3 0 100-6 3 3 0 000 6zm-5.5 6.2a6 6 0 0111 0',
   trash: 'M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13M10 11v6m4-6v6',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
   chevron: 'M9 6l6 6-6 6',
   edit: 'M4 20h4L19 9l-4-4L4 16v4zm9-13l4 4',
   lock: 'M6 11h12v9H6zm3 0V8a3 3 0 016 0v3',

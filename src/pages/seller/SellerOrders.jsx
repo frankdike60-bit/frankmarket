@@ -66,7 +66,7 @@ export default function SellerOrders() {
               <li key={i.id} className="between"><span>{i.quantity} × {i.product_name}</span><span>{formatMoney(i.unit_price * i.quantity, o.currency)}</span></li>
             ))}
           </ul>
-          <div className="between"><strong>Products</strong><strong>{formatMoney(Number(o.total) - Number(o.delivery_fee || 0), o.currency)}</strong></div>
+          <div className="between"><strong>Products</strong><strong>{formatMoney(Number(o.total) - Number(o.delivery_fee || 0) - Number(o.buyer_protection_fee || 0), o.currency)}</strong></div>
           {Number(o.delivery_fee) > 0 && <p className="small muted">The customer also paid {formatMoney(o.delivery_fee, o.currency)} delivery to BlitzMarket. A BlitzMarket rider collects the parcel from you, so you do not handle delivery money.</p>}
           {Number(o.commission_rate) > 0 && (
             <>

@@ -12,7 +12,7 @@ export const deleteMyAccount = () => supabase.rpc('delete_my_account').then(ok)
 export async function fetchSellerEarnings(sellerId) {
   const rows = ok(await supabase
     .from('orders')
-    .select('id, order_number, status, total, delivery_fee, commission_rate, commission_amount, seller_payout, currency, created_at, paid_at')
+    .select('*')
     .eq('seller_id', sellerId)
     .eq('payment_status', 'paid')
     .order('paid_at', { ascending: false })
@@ -23,7 +23,7 @@ export async function fetchSellerEarnings(sellerId) {
   return {
     rows,
     paidOrders: rows.length,
-    sales: sum((r) => num(r.total) - num(r.delivery_fee)),
+    sales: sum((r) => num(r.total) - num(r.delivery_fee) - num(r.buyer_protection_fee)),
     commission: sum((r) => num(r.commission_amount)),
     earned: sum((r) => num(r.seller_payout)),
     deliveredEarned: done.reduce((t, r) => t + num(r.seller_payout), 0),

@@ -49,6 +49,8 @@ export const fetchAuditLog = () =>
   supabase.from('admin_audit_log').select('*').order('created_at', { ascending: false }).limit(50).then(ok)
 
 export const setCommission = (rate) => supabase.rpc('admin_set_commission', { p_rate: rate }).then(ok)
+export const fetchBuyerProtection = () => supabase.from('platform_settings').select('buyer_protection_percent, buyer_protection_flat').single().then(ok)
+export const setBuyerProtection = (percent, flat) => supabase.rpc('admin_set_buyer_protection', { p_percent: percent, p_flat: flat }).then(ok)
 export const setUserBlocked = (id, blocked, reason) => supabase.rpc('admin_set_user_blocked', { p_user: id, p_blocked: blocked, p_reason: reason || null }).then(ok)
 export const fetchFinanceSummary = () => supabase.rpc('admin_finance_summary').then(ok)
 export const fetchFinanceOrders = () => supabase.rpc('admin_finance_orders', { p_limit: 200 }).then(ok)
