@@ -22,6 +22,11 @@ export function formatDate(value) {
   return new Date(value).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+export function formatMonthYear(value) {
+  if (!value) return ''
+  return new Date(value).toLocaleDateString('en-NG', { month: 'long', year: 'numeric' })
+}
+
 // Turn a phone number typed by a person into WhatsApp's international digits-only format.
 // A leading 0 is treated as a Nigerian number (234...). Numbers already starting with a country
 // code are kept as they are.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth, homePathFor } from '../../context/AuthContext.jsx'
-import { ErrorBox, Field, NotConnected } from '../../components/ui.jsx'
+import { ErrorBox, IconField, NotConnected } from '../../components/ui.jsx'
 
 export default function Login() {
   const { configured, signIn, user, profile, rider, loading } = useAuth()
@@ -39,8 +39,8 @@ export default function Login() {
       <h1>Log in</h1>
       <p className="muted">Welcome back to BlitzMarket.</p>
       <form onSubmit={onSubmit} className="form">
-        <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <IconField label="Email" icon="mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <IconField label="Password" icon="lock" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         <ErrorBox error={error} />
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
       </form>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { ErrorBox, Field, NotConnected } from '../../components/ui.jsx'
+import { ErrorBox, IconField, NotConnected } from '../../components/ui.jsx'
 
 // Everyone registers as a customer. Selling is a separate, admin-approved application (/sell).
 export default function Register() {
@@ -72,7 +72,7 @@ export default function Register() {
         <h1>Enter your code</h1>
         <p>We sent a verification code to <strong>{f.email}</strong>. Type it below to finish creating your account.</p>
         <form onSubmit={onVerify} className="form">
-          <Field label="Verification code" inputMode="numeric" autoComplete="one-time-code" required maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+          <IconField label="Verification code" icon="lock" inputMode="numeric" autoComplete="one-time-code" required maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
           <ErrorBox error={error} />
           {info && <p className="small" role="status">{info}</p>}
           <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Checking…' : 'Verify and continue'}</button>
@@ -87,16 +87,17 @@ export default function Register() {
 
   return (
     <section className="container narrow auth-card">
+      <div className="auth-logo"><img src="/brand-48.png" alt="" width="64" height="64" /></div>
       <h1>Create your account</h1>
       <p className="muted">Save your cart, place orders and track them in one place. Want to sell? Create your account first, then apply to become a seller.</p>
       <form onSubmit={onSubmit} className="form">
-        <Field label="Your full name" required autoComplete="name" value={f.fullName} onChange={set('fullName')} maxLength={100} />
-        <Field label="Email" type="email" required autoComplete="email" value={f.email} onChange={set('email')} />
-        <Field label="Phone number (optional)" inputMode="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} />
-        <Field label="Password" type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} hint="At least 8 characters" />
-        <Field label="Confirm password" type="password" required autoComplete="new-password" value={f.confirm} onChange={set('confirm')} />
+        <IconField label="Your full name" icon="user" required autoComplete="name" value={f.fullName} onChange={set('fullName')} maxLength={100} />
+        <IconField label="Email" icon="mail" type="email" required autoComplete="email" value={f.email} onChange={set('email')} />
+        <IconField label="Phone number (optional)" icon="phone" inputMode="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} />
+        <IconField label="Password" icon="lock" type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} hint="At least 8 characters" />
+        <IconField label="Confirm password" icon="lock" type="password" required autoComplete="new-password" value={f.confirm} onChange={set('confirm')} />
         <ErrorBox error={error} />
-        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+        <button className="btn btn-primary btn-block btn-lg" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
       </form>
       <p className="small muted">
         Already have an account? <Link to="/login" state={location.state}>Log in</Link>.
