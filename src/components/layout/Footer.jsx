@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="container footer-row">
         <div>
           <strong>{APP_NAME}</strong>
-          <p className="muted small">Shop from local sellers and pay securely.</p>
+          <p className="muted small">Buy. Sell. Delivered.</p>
         </div>
         <div className="footer-links">
           <Link to="/shop">Shop</Link>

@@ -22,8 +22,8 @@ export default function RiderApply() {
   if (!user) {
     return (
       <section className="container narrow page">
-        <h1>Ride with FrankMarket</h1>
-        <p className="muted">Deliver orders in your area and earn on every completed delivery. Create a free account first, then send your rider application. FrankMarket checks every rider before they can receive deliveries.</p>
+        <h1>Ride with BlitzLogistics</h1>
+        <p className="muted">Deliver orders in your area and earn on every completed delivery. Create a free account first, then send your rider application. BlitzMarket checks every rider before they can receive deliveries.</p>
         <div className="card"><div className="actions">
           <Link className="btn btn-primary" to="/register" state={{ from: '/rider/apply' }}>Create account</Link>
           <Link className="btn btn-outline" to="/login" state={{ from: '/rider/apply' }}>I already have an account</Link>
@@ -31,8 +31,8 @@ export default function RiderApply() {
       </section>
     )
   }
-  if (rider) return <section className="container narrow page"><h1>You are a FrankMarket rider</h1><Link className="btn btn-primary" to="/rider">Open rider dashboard</Link></section>
-  if (role !== 'customer') return <section className="container narrow page"><h1>Ride with FrankMarket</h1><p className="muted">Only customer accounts can apply to be a rider. Use a separate account for riding.</p></section>
+  if (rider) return <section className="container narrow page"><h1>You are a BlitzLogistics rider</h1><Link className="btn btn-primary" to="/rider">Open rider dashboard</Link></section>
+  if (role !== 'customer') return <section className="container narrow page"><h1>Ride with BlitzLogistics</h1><p className="muted">Only customer accounts can apply to be a rider. Use a separate account for riding.</p></section>
   if (apps.loading && !apps.data) return <Loading />
   const list = apps.data || []
   const pending = list.find((a) => a.status === 'pending')
@@ -58,11 +58,11 @@ export default function RiderApply() {
 
   return (
     <section className="container narrow page">
-      <h1>Ride with FrankMarket</h1>
-      <p className="muted">FrankMarket collects delivery fees from customers and pays you after each confirmed delivery. You never collect money from customers.</p>
+      <h1>Ride with BlitzLogistics</h1>
+      <p className="muted">BlitzMarket collects delivery fees from customers and pays you after each confirmed delivery. You never collect money from customers.</p>
       {pending ? (
         <div className="card"><span className="badge badge-pending">Pending approval</span>
-          <p className="small muted">Your application was sent {formatDate(pending.created_at)}. FrankMarket will review your photo and ID, and your rider dashboard opens as soon as you are approved.</p></div>
+          <p className="small muted">Your application was sent {formatDate(pending.created_at)}. BlitzMarket will review your photo and ID, and your rider dashboard opens as soon as you are approved.</p></div>
       ) : (
         <form className="form card" onSubmit={submit}>
           {last?.status === 'rejected' && <p className="alert alert-warn">Your last application was not approved{last.admin_note ? `: ${last.admin_note}` : ''}. You can apply again.</p>}
@@ -78,7 +78,7 @@ export default function RiderApply() {
             <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(e) => setPhoto(e.target.files?.[0] || null)} /></label>
           <label className="field"><span className="field-label">Photo of your ID (NIN slip, licence, voter or passport)</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(e) => setIdDoc(e.target.files?.[0] || null)} />
-            <span className="small muted">Only FrankMarket administrators can open this file.</span></label>
+            <span className="small muted">Only BlitzMarket administrators can open this file.</span></label>
           <ErrorBox error={error} />
           <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Sending…' : 'Send application'}</button>
         </form>

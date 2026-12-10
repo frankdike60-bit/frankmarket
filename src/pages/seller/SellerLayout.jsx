@@ -9,7 +9,7 @@ export default function SellerLayout() {
     return (
       <section className="container narrow center-block">
         <h1>No shop found</h1>
-        <p className="muted">Your account has no shop attached. Please contact FrankMarket support.</p>
+        <p className="muted">Your account has no shop attached. Please contact BlitzMarket support.</p>
       </section>
     )
   }
@@ -17,10 +17,10 @@ export default function SellerLayout() {
     <section className="container page">
       <h1 className="dash-title">{seller.shop_name}</h1>
       {seller.status === 'pending' && (
-        <div className="alert alert-warn">Your shop is waiting for approval by FrankMarket. You can set it up now, but products cannot be added and the shop stays hidden until it is approved.</div>
+        <div className="alert alert-warn">Your shop is waiting for approval by BlitzMarket. You can set it up now, but products cannot be added and the shop stays hidden until it is approved.</div>
       )}
       {seller.status === 'suspended' && (
-        <div className="alert alert-error">Your shop is suspended. Customers cannot see it or order from it. Please contact FrankMarket support.</div>
+        <div className="alert alert-error">Your shop is suspended. Customers cannot see it or order from it. Please contact BlitzMarket support.</div>
       )}
       <nav className="subnav" aria-label="Seller dashboard">
         <NavLink to="/seller" end>Overview</NavLink>

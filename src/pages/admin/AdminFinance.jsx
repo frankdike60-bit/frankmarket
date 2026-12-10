@@ -32,7 +32,7 @@ export default function AdminFinance() {
     <>
       <p className="muted small">Only <strong>paid</strong> orders are counted. Every figure comes from the orders and rider ledger below it.</p>
       <div className="stat-grid">
-        <div className="stat"><strong>{formatMoney(net)}</strong><span>FrankMarket earnings (commission + delivery − rider pay)</span></div>
+        <div className="stat"><strong>{formatMoney(net)}</strong><span>BlitzMarket earnings (commission + delivery − rider pay)</span></div>
         <div className="stat"><strong>{formatMoney(s.customers_paid)}</strong><span>Paid by customers ({s.paid_orders} orders)</span></div>
         <div className="stat"><strong>{formatMoney(s.commission)}</strong><span>Commission ({Math.round(Number(s.commission_rate) * 1000) / 10}% now)</span></div>
         <div className="stat"><strong>{formatMoney(s.delivery_collected)}</strong><span>Delivery fees collected</span></div>

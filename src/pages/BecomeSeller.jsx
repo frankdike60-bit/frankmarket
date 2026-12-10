@@ -23,14 +23,14 @@ export default function BecomeSeller() {
     return (
       <section className="container narrow page">
         <h1>Become a seller</h1>
-        <p className="muted">Everyone starts as a customer. Create a free account, then send your seller application. FrankMarket reviews every application, and your seller dashboard opens only after you are approved.</p>
+        <p className="muted">Everyone starts as a customer. Create a free account, then send your seller application. BlitzMarket reviews every application, and your seller dashboard opens only after you are approved.</p>
         <div className="card">
           <div className="actions">
             <Link className="btn btn-primary" to="/register" state={{ from: '/sell' }}>Create account</Link>
             <Link className="btn btn-outline" to="/login" state={{ from: '/sell' }}>I already have an account</Link>
           </div>
         </div>
-        <SupportCard message="Hello FrankMarket, I want to become a seller." />
+        <SupportCard message="Hello BlitzMarket, I want to become a seller." />
       </section>
     )
   }
@@ -79,7 +79,7 @@ export default function BecomeSeller() {
         <h1>Application received</h1>
         <div className="card">
           <p><span className="badge badge-pending">Pending approval</span></p>
-          <p className="small muted">Submitted {formatDate(pending.created_at)}. You stay a normal customer until FrankMarket approves you. You can keep shopping meanwhile.</p>
+          <p className="small muted">Submitted {formatDate(pending.created_at)}. You stay a normal customer until BlitzMarket approves you. You can keep shopping meanwhile.</p>
           <div className="box small">
             <span><strong>Shop:</strong> {pending.shop_name}</span>
             <span><strong>WhatsApp:</strong> {pending.whatsapp_number}</span>
@@ -88,7 +88,7 @@ export default function BecomeSeller() {
         </div>
         <SupportCard
           title="Ask for faster approval"
-          message={`Hello FrankMarket, I applied to become a seller.\nName: ${name || '-'}\nEmail: ${user.email}\nShop: ${pending.shop_name}\nPlease approve my seller application.`}
+          message={`Hello BlitzMarket, I applied to become a seller.\nName: ${name || '-'}\nEmail: ${user.email}\nShop: ${pending.shop_name}\nPlease approve my seller application.`}
         />
       </section>
     )
@@ -97,7 +97,7 @@ export default function BecomeSeller() {
   return (
     <section className="container narrow page">
       <h1>Become a seller</h1>
-      <p className="muted">Tell us about your business. FrankMarket reviews every application. Your seller dashboard and product listing unlock only after approval.</p>
+      <p className="muted">Tell us about your business. BlitzMarket reviews every application. Your seller dashboard and product listing unlock only after approval.</p>
       {last?.status === 'rejected' && (
         <div className="alert alert-warn">
           Your last application was not approved{last.admin_note ? `: ${last.admin_note}` : '.'} You can update your details and apply again.
@@ -111,7 +111,7 @@ export default function BecomeSeller() {
         <ErrorBox error={error} />
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Sending…' : 'Submit application'}</button>
       </form>
-      <SupportCard message={`Hello FrankMarket, I want to become a seller.\nName: ${name || '-'}\nEmail: ${user.email}`} />
+      <SupportCard message={`Hello BlitzMarket, I want to become a seller.\nName: ${name || '-'}\nEmail: ${user.email}`} />
     </section>
   )
 }

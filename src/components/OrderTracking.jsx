@@ -36,7 +36,7 @@ export function RiderCard({ delivery }) {
         <div className="actions">
           <a className="btn btn-primary btn-sm" href={`tel:${delivery.rider_phone}`}><Icon name="phoneCall" size={16} />&nbsp;Call rider</a>
           <a className="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer"
-            href={whatsappLink(delivery.rider_whatsapp, 'Hello, I am the customer for your FrankMarket delivery.')}><Icon name="chat" size={16} />&nbsp;WhatsApp rider</a>
+            href={whatsappLink(delivery.rider_whatsapp, 'Hello, I am the customer for your BlitzLogistics delivery.')}><Icon name="chat" size={16} />&nbsp;WhatsApp rider</a>
         </div>
       </div>
     </div>
@@ -58,7 +58,7 @@ export default function OrderTracking({ order, delivery, showRider = true }) {
           </li>
         ))}
       </ol>
-      {waitingForRider && <p className="small muted">FrankMarket is arranging a delivery rider. You will be notified once a rider accepts your order.</p>}
+      {waitingForRider && <p className="small muted">BlitzLogistics is arranging a delivery rider. You will be notified once a rider accepts your order.</p>}
       {delivery?.estimated_delivery_at && order.status !== 'delivered' && (
         <p className="small"><strong>Estimated delivery:</strong> {formatDate(delivery.estimated_delivery_at)}</p>
       )}

@@ -33,8 +33,8 @@ export default function RiderProfile() {
         <div><strong>{rider.full_name}</strong>
           <p className="small muted">{rider.verified_at ? 'Verified rider' : 'Not verified'} · {rider.is_active ? 'Active' : 'Suspended'}</p></div>
       </div>
-      {!rider.is_active && <p className="alert alert-warn">Your rider account is suspended{rider.suspended_reason ? `: ${rider.suspended_reason}` : ''}. You cannot receive deliveries. Contact FrankMarket support.</p>}
-      <p className="small muted">Your name can only be changed by FrankMarket, because it must match your ID. Customers see your name, photo and phone number once you accept a delivery.</p>
+      {!rider.is_active && <p className="alert alert-warn">Your rider account is suspended{rider.suspended_reason ? `: ${rider.suspended_reason}` : ''}. You cannot receive deliveries. Contact BlitzMarket support.</p>}
+      <p className="small muted">Your name can only be changed by BlitzMarket, because it must match your ID. Customers see your name, photo and phone number once you accept a delivery.</p>
       <Field label="Phone number" required inputMode="tel" value={f.phone} onChange={set('phone')} />
       <Field label="WhatsApp number" required inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} />
       <Field label="Vehicle" value={f.vehicle} onChange={set('vehicle')} maxLength={80} />

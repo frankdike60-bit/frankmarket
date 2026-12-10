@@ -4,7 +4,7 @@ import { fetchBanks, fetchMyPayoutAccount, resolveAccount, savePayoutAccount } f
 import { ErrorBox, Field, Loading, Success } from '../../components/ui.jsx'
 
 // The seller's own bank account. Card payments from customers are split by Paystack: the seller's share goes
-// straight to this account and FrankMarket's commission stays with FrankMarket.
+// straight to this account and BlitzMarket's commission stays with BlitzMarket.
 export default function SellerPayout() {
   const saved = useAsync(fetchMyPayoutAccount, [])
   const [banks, setBanks] = useState(null)
@@ -56,7 +56,7 @@ export default function SellerPayout() {
   return (
     <div className="form">
       <h2 className="h3">Payout account</h2>
-      <p className="muted small">Add your own bank account. When a customer pays by card, FrankMarket's 5% commission is taken automatically and the rest is sent to this account by Paystack. Only your own account should be used.</p>
+      <p className="muted small">Add your own bank account. When a customer pays by card, BlitzMarket's 5% commission is taken automatically and the rest is sent to this account by Paystack. Only your own account should be used.</p>
       <ErrorBox error={saved.error} onRetry={saved.reload} />
 
       {a && (

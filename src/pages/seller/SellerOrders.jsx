@@ -11,7 +11,7 @@ import { EmptyState, ErrorBox, Loading, StatusBadge } from '../../components/ui.
 const NEXT = {
   pending: [['confirmed', 'Confirm order']],
   confirmed: [['processing', 'Start processing']],
-  // after processing, a FrankMarket rider picks up and delivers (the rider updates these steps)
+  // after processing, a BlitzLogistics rider picks up and delivers (the rider updates these steps)
 }
 const DELIVERY_LABEL = { assigned: 'assigned', accepted: 'rider accepted', picked_up: 'picked up', on_the_way: 'on the way', delivered: 'delivered' }
 const CAN_CANCEL = ['pending', 'confirmed', 'processing']
@@ -67,10 +67,10 @@ export default function SellerOrders() {
             ))}
           </ul>
           <div className="between"><strong>Products</strong><strong>{formatMoney(Number(o.total) - Number(o.delivery_fee || 0), o.currency)}</strong></div>
-          {Number(o.delivery_fee) > 0 && <p className="small muted">The customer also paid {formatMoney(o.delivery_fee, o.currency)} delivery to FrankMarket. A FrankMarket rider collects the parcel from you, so you do not handle delivery money.</p>}
+          {Number(o.delivery_fee) > 0 && <p className="small muted">The customer also paid {formatMoney(o.delivery_fee, o.currency)} delivery to BlitzMarket. A BlitzMarket rider collects the parcel from you, so you do not handle delivery money.</p>}
           {Number(o.commission_rate) > 0 && (
             <>
-              <div className="between small muted"><span>FrankMarket fee ({Math.round(Number(o.commission_rate) * 1000) / 10}%)</span><span>− {formatMoney(o.commission_amount, o.currency)}</span></div>
+              <div className="between small muted"><span>BlitzMarket fee ({Math.round(Number(o.commission_rate) * 1000) / 10}%)</span><span>− {formatMoney(o.commission_amount, o.currency)}</span></div>
               <div className="between"><strong>You receive</strong><strong>{formatMoney(o.seller_payout, o.currency)}</strong></div>
             </>
           )}
@@ -89,7 +89,7 @@ export default function SellerOrders() {
               <strong>Delivery:</strong>{' '}
               {info[o.id]?.rider_name
                 ? `${info[o.id].rider_name} (${info[o.id].rider_phone}) · ${DELIVERY_LABEL[info[o.id].status]}`
-                : info[o.id] ? 'Rider assigned, waiting for acceptance' : o.payment_status === 'paid' ? 'Waiting for FrankMarket to assign a rider' : 'A rider is assigned after the order is paid'}
+                : info[o.id] ? 'Rider assigned, waiting for acceptance' : o.payment_status === 'paid' ? 'Waiting for BlitzMarket to assign a rider' : 'A rider is assigned after the order is paid'}
             </p>
           )}
           <div className="actions">

@@ -27,7 +27,7 @@ export default function SellerPlan() {
     setBusy(plan.id); setActionError(null); setMsg('')
     try {
       await requestPlan(plan.id)
-      setMsg(`Request for the ${plan.name} plan sent. FrankMarket will activate it after payment is confirmed.`)
+      setMsg(`Request for the ${plan.name} plan sent. BlitzMarket will activate it after payment is confirmed.`)
       reload()
     } catch (e) {
       setActionError(e)
@@ -66,9 +66,9 @@ export default function SellerPlan() {
         ))}
       </div>
       <p className="small muted">
-        Card payments are not available yet. Request a plan, pay FrankMarket by bank transfer, and an administrator activates it.
+        Card payments are not available yet. Request a plan, pay BlitzMarket by bank transfer, and an administrator activates it.
         {PLATFORM_WHATSAPP && (
-          <> <a href={whatsappLink(PLATFORM_WHATSAPP, `Hello FrankMarket, I am ${seller.shop_name} and I want to upgrade my plan.`)} target="_blank" rel="noopener noreferrer">Message FrankMarket on WhatsApp</a>.</>
+          <> <a href={whatsappLink(PLATFORM_WHATSAPP, `Hello BlitzMarket, I am ${seller.shop_name} and I want to upgrade my plan.`)} target="_blank" rel="noopener noreferrer">Message BlitzMarket on WhatsApp</a>.</>
         )}
       </p>
       {data.requests.length > 0 && (

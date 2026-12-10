@@ -60,13 +60,13 @@ export default function RiderHome() {
         <button className={`chip ${tab === 'earnings' ? 'chip-on' : ''}`} onClick={() => setTab('earnings')}>Earnings</button>
         <button className={`chip ${tab === 'profile' ? 'chip-on' : ''}`} onClick={() => setTab('profile')}>Profile</button>
       </div>
-      <p className="small notice">FrankMarket has already collected the delivery fee. Never ask a customer for money. If a customer is asked to pay you, they can report it.</p>
+      <p className="small notice">BlitzMarket has already collected the delivery fee. Never ask a customer for money. If a customer is asked to pay you, they can report it.</p>
       {tab === 'earnings' && <RiderEarnings />}
       {tab === 'profile' && <RiderProfile />}
       {(tab === 'active' || tab === 'history') && <>
       <ErrorBox error={error} onRetry={reload} />
       <ErrorBox error={actionError} />
-      {rows.length === 0 && <EmptyState title={tab === 'active' ? 'No deliveries right now' : 'No past deliveries'}>{tab === 'active' ? 'When FrankMarket assigns you an order it will appear here.' : 'Completed and cancelled deliveries will be listed here.'}</EmptyState>}
+      {rows.length === 0 && <EmptyState title={tab === 'active' ? 'No deliveries right now' : 'No past deliveries'}>{tab === 'active' ? 'When BlitzMarket assigns you an order it will appear here.' : 'Completed and cancelled deliveries will be listed here.'}</EmptyState>}
       {rows.map((d) => (
         <div className="card" key={d.delivery_id}>
           <div className="between">
@@ -84,7 +84,7 @@ export default function RiderHome() {
                 {d.note && <span className="small muted">Note: {d.note}</span>}
                 <div className="actions">
                   <a className="btn btn-primary btn-sm" href={`tel:${d.customer_phone}`}><Icon name="phoneCall" size={16} />&nbsp;Call customer</a>
-                  <a className="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer" href={whatsappLink(normalizePhone(d.customer_phone), `Hello, I am your FrankMarket rider for order #${d.order_number}.`)}>WhatsApp</a>
+                  <a className="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer" href={whatsappLink(normalizePhone(d.customer_phone), `Hello, I am your BlitzMarket rider for order #${d.order_number}.`)}>WhatsApp</a>
                   <a className="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer" href={maps(d.customer_address)}><Icon name="pin" size={16} />&nbsp;Open map</a>
                 </div>
               </div>
@@ -93,7 +93,7 @@ export default function RiderHome() {
                 <strong>{d.shop_name}</strong>
                 {d.pickup_address && <span>{d.pickup_address}</span>}
                 <div className="actions">
-                  {d.shop_whatsapp && <a className="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer" href={whatsappLink(d.shop_whatsapp, `Hello, I am the FrankMarket rider for order #${d.order_number}.`)}>WhatsApp seller</a>}
+                  {d.shop_whatsapp && <a className="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer" href={whatsappLink(d.shop_whatsapp, `Hello, I am the BlitzMarket rider for order #${d.order_number}.`)}>WhatsApp seller</a>}
                   {d.pickup_address && <a className="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer" href={maps(d.pickup_address)}><Icon name="pin" size={16} />&nbsp;Open map</a>}
                 </div>
               </div>
@@ -119,13 +119,13 @@ export default function RiderHome() {
           </div>
           {['picked_up', 'on_the_way'].includes(d.status) && (
             d.code_locked
-              ? <p className="alert alert-warn">Too many wrong codes. FrankMarket support must confirm this delivery. Do not hand over any money.</p>
+              ? <p className="alert alert-warn">Too many wrong codes. BlitzMarket support must confirm this delivery. Do not hand over any money.</p>
               : (
                 <div className="box">
                   <label className="field"><span className="field-label">Customer’s 6-digit delivery code</span>
                     <input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" placeholder="______" value={codes[d.delivery_id] || ''}
                       onChange={(e) => setCodes((s) => ({ ...s, [d.delivery_id]: e.target.value.replace(/\D/g, '') }))} />
-                    <span className="small muted">The customer shows this code in their FrankMarket app when they receive the parcel.</span></label>
+                    <span className="small muted">The customer shows this code in their BlitzMarket app when they receive the parcel.</span></label>
                   <button className="btn btn-accent btn-sm" disabled={busy === d.delivery_id || (codes[d.delivery_id] || '').length !== 6}
                     onClick={() => act(d, 'delivered', { code: codes[d.delivery_id] })}>Confirm delivered</button>
                 </div>

@@ -37,7 +37,7 @@ export default function Login() {
   return (
     <section className="container narrow auth-card">
       <h1>Log in</h1>
-      <p className="muted">Welcome back to FrankMarket.</p>
+      <p className="muted">Welcome back to BlitzMarket.</p>
       <form onSubmit={onSubmit} className="form">
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />

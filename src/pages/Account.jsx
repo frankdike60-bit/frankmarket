@@ -48,19 +48,19 @@ export default function Account() {
       <p className="muted">{user.email} · {role}</p>
       {role === 'customer' && (
         <div className="card">
-          <h2 className="h3">Sell on FrankMarket</h2>
+          <h2 className="h3">Sell on BlitzMarket</h2>
           {latest?.status === 'pending' ? (
-            <p className="small muted"><span className="badge badge-pending">Pending approval</span> Your seller application for “{latest.shop_name}” is waiting for FrankMarket to review it.</p>
+            <p className="small muted"><span className="badge badge-pending">Pending approval</span> Your seller application for “{latest.shop_name}” is waiting for BlitzMarket to review it.</p>
           ) : (
-            <p className="small muted">{latest?.status === 'rejected' ? 'Your last application was not approved. You can apply again.' : 'Own a business? Apply to become a seller. FrankMarket approves every seller.'}</p>
+            <p className="small muted">{latest?.status === 'rejected' ? 'Your last application was not approved. You can apply again.' : 'Own a business? Apply to become a seller. BlitzMarket approves every seller.'}</p>
           )}
           <Link to="/sell" className="btn btn-outline btn-sm">{latest?.status === 'pending' ? 'View application' : 'Become a seller'}</Link>
         </div>
       )}
       {role === 'customer' && !rider && (
         <div className="card">
-          <h2 className="h3">Deliver with FrankMarket</h2>
-          <p className="small muted">Apply to become a delivery rider. FrankMarket verifies every rider and pays you for each confirmed delivery.</p>
+          <h2 className="h3">Deliver with BlitzLogistics</h2>
+          <p className="small muted">Apply to become a delivery rider. BlitzMarket verifies every rider and pays you for each confirmed delivery.</p>
           <Link to="/rider/apply" className="btn btn-outline btn-sm">Become a rider</Link>
         </div>
       )}

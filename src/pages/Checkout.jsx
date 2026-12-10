@@ -96,7 +96,7 @@ export default function Checkout() {
           ))}
           {noPayment && <p className="alert alert-error">A seller in your cart has not finished setting up payments yet, so this order cannot be paid for right now. Please try again later or remove that seller’s items.</p>}
           <p className="small muted">{f.paymentMethod === 'card'
-            ? 'You will be taken to Paystack’s secure page to pay with your card. FrankMarket never sees your card details.'
+            ? 'You will be taken to Paystack’s secure page to pay with your card. BlitzPay never sees or stores your card details; payments are processed by Paystack.'
             : 'Paystack will show you a bank account number to transfer to. Your order is confirmed automatically when the transfer arrives. Pay the exact amount shown.'}
             {' '}One payment covers your products and the delivery fee.</p>
         </div>

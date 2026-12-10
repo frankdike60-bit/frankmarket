@@ -81,7 +81,7 @@ export function ResetPassword() {
     <section className="container narrow auth-card">
       <h1>Choose a new password</h1>
       {done ? (
-        <Success>Password updated. Taking you to FrankMarket…</Success>
+        <Success>Password updated. Taking you to BlitzMarket…</Success>
       ) : (
         <form onSubmit={onSubmit} className="form">
           <Field label="New password" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters" />

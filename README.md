@@ -1,4 +1,4 @@
-# FrankMarket
+# BlitzMarket
 
 Online shopping and business ordering platform. React + JavaScript + Supabase, mobile-first.
 

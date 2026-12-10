@@ -6,7 +6,7 @@ import { resolveAccount } from '../../lib/api/payouts.js'
 import { formatDate, formatMoney } from '../../lib/format.js'
 import { EmptyState, ErrorBox, Loading, Success } from '../../components/ui.jsx'
 
-const WD_LABEL = { requested: 'Waiting for FrankMarket', processing: 'Being paid', paid: 'Paid', rejected: 'Rejected', failed: 'Failed — refunded' }
+const WD_LABEL = { requested: 'Waiting for BlitzMarket', processing: 'Being paid', paid: 'Paid', rejected: 'Rejected', failed: 'Failed — refunded' }
 const WD_BADGE = { requested: 'badge-pending', processing: 'badge-shipped', paid: 'badge-delivered', rejected: 'badge-cancelled', failed: 'badge-cancelled' }
 const TX_LABEL = { earning: 'Delivery earning', earning_reversal: 'Earning reversed', withdrawal: 'Withdrawal', withdrawal_reversal: 'Withdrawal refunded' }
 
@@ -58,7 +58,7 @@ export default function RiderEarnings() {
 
   async function submit(e) {
     e.preventDefault(); setBusy(true); setActionError(null); setMsg('')
-    try { await requestWithdrawal(Number(amount)); setAmount(''); setMsg('Withdrawal requested. FrankMarket will pay it to your bank account.'); reload() } catch (err) { setActionError(err) } finally { setBusy(false) }
+    try { await requestWithdrawal(Number(amount)); setAmount(''); setMsg('Withdrawal requested. BlitzMarket will pay it to your bank account.'); reload() } catch (err) { setActionError(err) } finally { setBusy(false) }
   }
 
   return (
@@ -82,7 +82,7 @@ export default function RiderEarnings() {
 
       <form className="card form" onSubmit={submit}>
         <h2 className="h3">Withdraw</h2>
-        <p className="small muted">Minimum {formatMoney(data.min_withdrawal)}. FrankMarket pays your bank account; the money leaves your balance as soon as you ask.</p>
+        <p className="small muted">Minimum {formatMoney(data.min_withdrawal)}. BlitzMarket pays your bank account; the money leaves your balance as soon as you ask.</p>
         <label className="field"><span className="field-label">Amount (₦)</span>
           <input type="number" inputMode="decimal" min={data.min_withdrawal} step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} disabled={!acct || open} /></label>
         <ErrorBox error={actionError} />

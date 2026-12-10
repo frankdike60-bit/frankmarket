@@ -1,6 +1,6 @@
-export const APP_NAME = 'FrankMarket'
+export const APP_NAME = 'BlitzMarket'
 
-// Optional: FrankMarket's own WhatsApp number (digits only, international format) used on the
+// Optional: BlitzMarket's own WhatsApp number (digits only, international format) used on the
 // seller "Plan" page so sellers can send payment confirmation. Set VITE_PLATFORM_WHATSAPP in .env.
 export const PLATFORM_WHATSAPP = (import.meta.env.VITE_PLATFORM_WHATSAPP || '').replace(/\D/g, '')
 

@@ -8,7 +8,7 @@ import { Icon, CATEGORY_ICON_NAME } from '../components/Icons.jsx'
 import { ProductCard } from '../components/ui.jsx'
 
 const STEPS = [
-  { n: '1', title: 'Find what you need', text: 'Browse categories or search products from sellers on FrankMarket.' },
+  { n: '1', title: 'Find what you need', text: 'Browse categories or search products from sellers on BlitzMarket.' },
   { n: '2', title: 'Add to cart', text: 'Collect items from a shop and review your order before you pay.' },
   { n: '3', title: 'Pay securely and track it', text: 'Pay by card or bank transfer, then follow your order from your account.' },
 ]
@@ -34,7 +34,7 @@ export default function Home() {
             <span className="pill">Shop · Sell · Pay securely</span>
             <h1>Buy from trusted local sellers.</h1>
             <p className="lead">
-              FrankMarket connects customers with local businesses. Pick your products, build your
+              BlitzMarket connects customers with local businesses. Pick your products, build your
               cart and pay securely by card or bank transfer.
             </p>
             <div className="hero-actions">
@@ -43,9 +43,9 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-card" aria-hidden="true">
-            <div className="hero-card-row"><span className="hc-ic"><Icon name="store" /></span><div><strong>Browse</strong><small>Sellers and products</small></div></div>
-            <div className="hero-card-row"><span className="hc-ic"><Icon name="cart" /></span><div><strong>Cart</strong><small>One cart, clear totals</small></div></div>
-            <div className="hero-card-row"><span className="hc-ic"><Icon name="card" /></span><div><strong>Pay</strong><small>Card or bank transfer</small></div></div>
+            <div className="hero-card-row"><span className="hc-ic"><Icon name="store" /></span><div><strong>BlitzShop</strong><small>Buying and selling</small></div></div>
+            <div className="hero-card-row"><span className="hc-ic"><Icon name="cart" /></span><div><strong>BlitzLogistics</strong><small>Delivery and transportation</small></div></div>
+            <div className="hero-card-row"><span className="hc-ic"><Icon name="card" /></span><div><strong>BlitzPay</strong><small>Card or bank transfer</small></div></div>
           </div>
         </div>
       </section>
@@ -103,7 +103,7 @@ export default function Home() {
       <section className="section">
         <div className="container seller-cta">
           <div>
-            <h2>Run a business? Sell on FrankMarket.</h2>
+            <h2>Run a business? Sell on BlitzMarket.</h2>
             <ul className="checks">
               {SELLER_POINTS.map((p) => <li key={p}>{p}</li>)}
             </ul>

@@ -1,4 +1,4 @@
--- Make yourself the FrankMarket administrator.
+-- Make yourself the BlitzMarket administrator.
 -- 1. Create your normal customer account in the app first.
 -- 2. Replace the email below with the email you signed up with, then run this in Supabase > SQL Editor.
 update public.profiles

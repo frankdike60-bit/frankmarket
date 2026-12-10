@@ -69,7 +69,7 @@ export function FeeSummary({ subtotal, quote, currency = 'NGN', loading, error, 
           {shops.some((s) => s.promo_note) && <p className="small muted">{shops.find((s) => s.promo_note).promo_note}</p>}
         </>
       )}
-      <p className="small muted">The delivery charge is paid to FrankMarket together with your products. Riders never ask for extra money.</p>
+      <p className="small muted">The delivery charge is paid to BlitzLogistics together with your products. Riders never ask for extra money.</p>
     </div>
   )
 }

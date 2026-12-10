@@ -44,7 +44,7 @@ export function buildOrderMessage(o) {
     (i) => `- ${i.quantity} x ${i.name} (${formatMoney(i.unit_price, o.currency)} each)`,
   )
   return [
-    `Hello ${o.seller_name}, I placed order #${o.order_number} on FrankMarket.`,
+    `Hello ${o.seller_name}, I placed order #${o.order_number} on BlitzMarket.`,
     '',
     ...lines,
     '',
@@ -69,14 +69,14 @@ export function friendlyError(err) {
   if (msg.includes('invalid_status_change')) return 'That status change is not allowed for this order.'
   if (msg.includes('seller_card_unavailable')) return 'One of the sellers in your cart has not set up card payments yet. Choose another payment method.'
   if (msg.includes('seller_bank_unavailable')) return 'One of the sellers in your cart has not added bank details yet. Choose another payment method.'
-  if (msg.includes('paid_card_order_cannot_cancel')) return 'This order was paid by card, so it cannot be cancelled here. To refund the customer, contact FrankMarket support.'
+  if (msg.includes('paid_card_order_cannot_cancel')) return 'This order was paid by card, so it cannot be cancelled here. To refund the customer, contact BlitzMarket support.'
   if (msg.includes('paid_order_contact_seller')) return 'This order is already paid. Please contact the seller or support for a refund.'
   if (msg.includes('order_not_cancellable')) return 'This order can no longer be cancelled.'
   if (msg.includes('plan_requests_one_pending')) return 'You already have a pending upgrade request.'
   if (msg.includes('Invalid login credentials')) return 'Wrong email or password.'
   if (msg.includes('Email not confirmed')) return 'Please confirm your email first. Check your inbox for the link.'
   if (msg.includes('User already registered')) return 'An account with this email already exists. Try logging in.'
-  if (msg.includes('rider_delivery_required')) return 'FrankMarket riders handle pick-up and delivery. You only need to confirm and prepare the order.'
+  if (msg.includes('rider_delivery_required')) return 'BlitzLogistics riders handle pick-up and delivery. You only need to confirm and prepare the order.'
   if (msg.includes('user_not_found')) return 'No account with that email. Ask the rider to create an account at the website first, then add them here.'
   if (msg.includes('already_a_rider')) return 'That person is already a rider.'
   if (msg.includes('rider_has_active_deliveries')) return 'This rider still has deliveries in progress. Reassign them first.'
@@ -95,10 +95,10 @@ export function friendlyError(err) {
   if (msg.includes('application_not_pending')) return 'That application has already been decided.'
   if (msg.includes('invalid_whatsapp_number')) return 'Enter a valid WhatsApp number.'
   if (msg.includes('delivery_area_required')) return 'Choose the state you want the order delivered to.'
-  if (msg.includes('delivery_not_available')) return 'Sorry, FrankMarket does not deliver to that area yet.'
+  if (msg.includes('delivery_not_available')) return 'Sorry, BlitzMarket does not deliver to that area yet.'
   if (msg.includes('delivery_fee_requires_card')) return 'Orders with a delivery fee must be paid by card, so the delivery is paid together with your products.'
   if (msg.includes('wrong_code')) return 'That code is not correct.'
-  if (msg.includes('code_locked')) return 'Too many wrong codes. Contact FrankMarket support to confirm this delivery.'
+  if (msg.includes('code_locked')) return 'Too many wrong codes. Contact BlitzMarket support to confirm this delivery.'
   if (msg.includes('rider_documents_required')) return 'Upload your photo and a photo of your ID.'
   if (msg.includes('bad_document_path')) return 'The uploaded file could not be used. Please upload again.'
   if (msg.includes('not_allowed_for_role')) return 'Only customer accounts can apply to be a rider.'
@@ -115,7 +115,7 @@ export function friendlyError(err) {
   if (msg.includes('rate_needs_fee_or_distance')) return 'Enter a distance or a fixed fee.'
   if (msg.includes('rate_not_found')) return 'That rate no longer exists.'
   if (msg.includes('duplicate key') && msg.includes('delivery_rates')) return 'A rate for that area already exists. Edit it instead.'
-  if (msg.includes('account_blocked')) return 'This account cannot place orders. Contact FrankMarket support.'
+  if (msg.includes('account_blocked')) return 'This account cannot place orders. Contact BlitzMarket support.'
   if (msg.includes('invalid_commission')) return 'Enter a rate between 0% and 50%.'
   if (msg.includes('cannot_block_admin')) return 'An administrator account cannot be blocked.'
   if (msg.includes('Password should be')) return 'Choose a longer password (at least 8 characters).'

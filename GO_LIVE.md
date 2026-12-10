@@ -1,4 +1,4 @@
-# FrankMarket go-live checklist
+# BlitzMarket go-live checklist
 
 Do these in order. Nothing here needs code changes.
 

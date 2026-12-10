@@ -18,7 +18,7 @@ function ComplaintForm({ order, existing, onDone }) {
   const [details, setDetails] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-  if (existing?.status === 'open') return <p className="small muted">Your complaint is with FrankMarket: {COMPLAINT_TYPES[existing.category]}. We will reply here.</p>
+  if (existing?.status === 'open') return <p className="small muted">Your complaint is with BlitzMarket: {COMPLAINT_TYPES[existing.category]}. We will reply here.</p>
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError(null)
     try { await fileComplaint(order.id, category, details.trim()); setOpen(false); setDetails(''); onDone() } catch (err) { setError(err) } finally { setBusy(false) }
@@ -35,7 +35,7 @@ function ComplaintForm({ order, existing, onDone }) {
             <textarea required rows={3} maxLength={1000} value={details} onChange={(e) => setDetails(e.target.value)} />
           </label>
           <ErrorBox error={error} />
-          <div className="actions"><button className="btn btn-primary btn-sm" disabled={busy || !details.trim()}>{busy ? 'Sending…' : 'Send to FrankMarket'}</button>
+          <div className="actions"><button className="btn btn-primary btn-sm" disabled={busy || !details.trim()}>{busy ? 'Sending…' : 'Send to BlitzMarket'}</button>
             <button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(false)}>Cancel</button></div>
         </form>
       )}
@@ -131,7 +131,7 @@ export default function MyOrders() {
                 <span className="small muted">Delivery is already paid. The rider must never ask you for money.</span>
               </div>
             )}
-            {info[o.id]?.code_locked && <p className="alert alert-warn">Too many wrong codes were entered for this delivery. Please contact FrankMarket support.</p>}
+            {info[o.id]?.code_locked && <p className="alert alert-warn">Too many wrong codes were entered for this delivery. Please contact BlitzMarket support.</p>}
             <p className="small muted">Delivery: {o.delivery_name}, {o.delivery_phone}, {o.delivery_address}{o.delivery_state ? `, ${o.delivery_state}` : ''}</p>
             {['assigned', 'accepted', 'picked_up', 'on_the_way', 'delivered'].includes(info[o.id]?.status) || o.status === 'delivered' || o.status === 'shipped'
               ? <ComplaintForm order={o} existing={(complaints.data || []).find((c) => c.order_id === o.id)} onDone={complaints.reload} /> : null}

@@ -28,7 +28,7 @@ export function NotConnected() {
     <section className="container narrow center-block">
       <h1>Database not connected</h1>
       <p className="muted">
-        This page needs the FrankMarket database. Add your Supabase URL and anon key
+        This page needs the BlitzMarket database. Add your Supabase URL and anon key
         (see the setup guide), then reload.
       </p>
     </section>

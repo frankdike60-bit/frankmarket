@@ -41,10 +41,10 @@ function SettingsForm({ settings, onSaved }) {
       <Field label="Distance used for areas with no route (km)" type="number" min="0" step="0.5" required value={f.default_distance_km} onChange={set('default_distance_km')} />
       <label className="radio"><input type="checkbox" checked={f.allow_unlisted_areas} onChange={set('allow_unlisted_areas')} /><span>Deliver to areas that have no route below (uses the distance above). Untick to deliver only to listed routes.</span></label>
       <h3 className="h3">Rider pay</h3>
-      <Field label="Rider earns this % of the standard delivery fee" type="number" min="0" max="100" step="0.5" required value={f.rider_share_percent} onChange={set('rider_share_percent')} hint="The rest stays with FrankMarket." />
+      <Field label="Rider earns this % of the standard delivery fee" type="number" min="0" max="100" step="0.5" required value={f.rider_share_percent} onChange={set('rider_share_percent')} hint="The rest stays with BlitzMarket." />
       <Field label="Minimum withdrawal (₦)" type="number" min="0" step="1" required value={f.min_withdrawal} onChange={set('min_withdrawal')} />
       <h3 className="h3">Free delivery promotion</h3>
-      <label className="radio"><input type="checkbox" checked={f.free_delivery_active} onChange={set('free_delivery_active')} /><span><strong>Free delivery is ON</strong> — customers pay no delivery fee. Riders are still paid their share, by FrankMarket.</span></label>
+      <label className="radio"><input type="checkbox" checked={f.free_delivery_active} onChange={set('free_delivery_active')} /><span><strong>Free delivery is ON</strong> — customers pay no delivery fee. Riders are still paid their share, by BlitzMarket.</span></label>
       <Field label="Only for orders from (₦, optional)" type="number" min="0" step="1" value={f.free_delivery_min_order} onChange={set('free_delivery_min_order')} hint="Applies to each shop’s products total." />
       <Field label="Ends at (optional)" type="datetime-local" value={f.free_delivery_ends_at} onChange={set('free_delivery_ends_at')} hint="Leave empty to keep it on until you switch it off." />
       <Field label="Message shown to customers (optional)" maxLength={200} value={f.free_delivery_note} onChange={set('free_delivery_note')} />
@@ -98,7 +98,7 @@ function CommissionForm() {
   return (
     <form className="card form" onSubmit={save}>
       <h2 className="h3">Commission</h2>
-      <p className="small muted">FrankMarket keeps this share of the <strong>products</strong> total on every order (never of the delivery fee). Now: <strong>{pct}%</strong>. A change applies to new orders only; old orders keep their rate.</p>
+      <p className="small muted">BlitzMarket keeps this share of the <strong>products</strong> total on every order (never of the delivery fee). Now: <strong>{pct}%</strong>. A change applies to new orders only; old orders keep their rate.</p>
       <Field label="New commission (%)" type="number" min="0" max="50" step="0.1" required value={v} onChange={(e) => { setOk(false); setV(e.target.value) }} />
       <ErrorBox error={error} />
       {ok && <Success>Commission updated for new orders.</Success>}

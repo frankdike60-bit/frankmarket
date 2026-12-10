@@ -1,4 +1,4 @@
-// FrankMarket card payments via Paystack. One function, three jobs:
+// BlitzMarket card payments via Paystack. One function, three jobs:
 //   POST {action:"init", order_ids:[...]}   (logged-in customer)  -> returns Paystack checkout URL
 //   POST {action:"verify", reference}       (logged-in customer)  -> asks Paystack, marks orders paid
 //   POST (Paystack webhook, signed)         -> marks orders paid even if the customer closes the page
@@ -170,8 +170,8 @@ Deno.serve(async (req) => {
         email: user.email, amount: pay.amount_kobo, currency: 'NGN', reference,
         channels: [channel === 'transfer' ? 'bank_transfer' : 'card'],
         callback_url: SITE_URL + '/payment/return',
-        // Paystack pays each seller their share directly; the rest (FrankMarket's commission) stays with us.
-        // bearer_type 'account': FrankMarket, not the seller, pays Paystack's processing fee.
+        // Paystack pays each seller their share directly; the rest (BlitzMarket's commission) stays with us.
+        // bearer_type 'account': BlitzMarket, not the seller, pays Paystack's processing fee.
         split: { type: 'flat', bearer_type: 'account', currency: 'NGN', name: reference, subaccounts: pay.splits },
         metadata: { customer_id: user.id, order_ids: orderIds, channel },
       }),
@@ -262,7 +262,7 @@ Deno.serve(async (req) => {
     try {
       // The withdrawal reference is the transfer reference: Paystack refuses a second transfer with the same one.
       tr = await paystack('/transfer', { method: 'POST', body: JSON.stringify({
-        source: 'balance', amount: claim.amount_kobo, recipient, reference: claim.reference, reason: 'FrankMarket rider earnings', currency: 'NGN' }) })
+        source: 'balance', amount: claim.amount_kobo, recipient, reference: claim.reference, reason: 'BlitzLogistics rider earnings', currency: 'NGN' }) })
     } catch {
       // Network failure: we cannot know if Paystack got it. Stay "processing"; the admin presses Check status.
       return json({ error: 'transfer_unconfirmed', message: 'The request may or may not have reached Paystack. Press Check status before doing anything else.' }, 502)
