@@ -420,3 +420,16 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .pay-hint { text-align: center; margin: 6px 0 0; }
 .terms h2 { margin-top: 22px; }
 .terms p { line-height: 1.55; }
+
+/* Brand banner + services (BlitzMarket artwork) */
+.hero-banner { border-radius: 22px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,8,40,.45); border: 1px solid rgba(255,255,255,.18); background: #000c36; }
+.hero-banner img { display: block; width: 100%; height: auto; }
+.brand-logo { background: #000c36; }
+.auth-logo img { border-radius: 16px; background: #000c36; }
+.services { margin-top: -22px; position: relative; z-index: 2; }
+.services-row { display: grid; gap: 10px; grid-template-columns: 1fr; }
+.svc { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(15,30,23,.08); }
+.svc strong { display: block; }
+.svc small { color: var(--muted); }
+.svc .hc-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #e3efe9; color: var(--green); }
+@media (min-width: 768px) { .services-row { grid-template-columns: repeat(3, 1fr); } .services { margin-top: -30px; } }

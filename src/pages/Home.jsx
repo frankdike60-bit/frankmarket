@@ -31,8 +31,8 @@ export default function Home() {
       <section className="hero">
         <div className="container hero-grid">
           <div>
-            <span className="pill">Shop · Sell · Pay securely</span>
-            <h1>Buy from trusted local sellers.</h1>
+            <span className="pill">Secure shopping · Fast delivery · Great deals</span>
+            <h1>From seller to your doorstep.</h1>
             <p className="lead">
               BlitzMarket connects customers with local businesses. Pick your products, build your
               cart and pay securely by card or bank transfer.
@@ -42,11 +42,17 @@ export default function Home() {
               {role !== 'seller' && role !== 'admin' && <Link to="/sell" className="btn btn-outline">Become a seller</Link>}
             </div>
           </div>
-          <div className="hero-card" aria-hidden="true">
-            <div className="hero-card-row"><span className="hc-ic"><Icon name="store" /></span><div><strong>BlitzShop</strong><small>Buying and selling</small></div></div>
-            <div className="hero-card-row"><span className="hc-ic"><Icon name="cart" /></span><div><strong>BlitzLogistics</strong><small>Delivery and transportation</small></div></div>
-            <div className="hero-card-row"><span className="hc-ic"><Icon name="card" /></span><div><strong>BlitzPay</strong><small>Card or bank transfer</small></div></div>
+          <div className="hero-banner">
+            <img src="/banner.jpg" alt="BlitzMarket – From Seller to Your Doorstep. Secure shopping, fast delivery, great deals." width="1280" height="720" fetchPriority="high" />
           </div>
+        </div>
+      </section>
+
+      <section className="services">
+        <div className="container services-row">
+          <div className="svc"><span className="hc-ic"><Icon name="store" /></span><div><strong>BlitzShop</strong><small>Buying and selling</small></div></div>
+          <div className="svc"><span className="hc-ic"><Icon name="truck" /></span><div><strong>BlitzLogistics</strong><small>Delivery and transportation</small></div></div>
+          <div className="svc"><span className="hc-ic"><Icon name="card" /></span><div><strong>BlitzPay</strong><small>Card or bank transfer</small></div></div>
         </div>
       </section>
 

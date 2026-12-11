@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="container footer-row">
         <div>
           <strong className="footer-brand"><img src="/brand-48.png" alt="" width="28" height="28" />{APP_NAME}</strong>
-          <p className="muted small">Buy. Sell. Delivered.</p>
+          <p className="muted small">From Seller to Your Doorstep</p>
         </div>
         <div className="footer-links">
           <Link to="/shop">Shop</Link>
