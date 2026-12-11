@@ -15,6 +15,7 @@ export default function Footer() {
           <Link to="/shop">Shop</Link>
           <Link to="/support">Contact support</Link>
           <Link to="/terms">Terms &amp; Conditions</Link>
+          <Link to="/privacy">Privacy Policy</Link>
           {!user && <Link to="/register">Create account</Link>}
           {(!user || role === 'customer') && <Link to="/sell">Become a seller</Link>}
           {!user && <Link to="/login">Log in</Link>}

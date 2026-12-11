@@ -36,7 +36,7 @@ export default function Terms() {
       <p>Keep your password private; you are responsible for activity on your account. You can delete your account from your profile once you have no orders or balances in progress. {APP_NAME} may suspend accounts that break these terms or defraud others.</p>
 
       <h2 className="h3">10. Privacy</h2>
-      <p>We use your details only to run the marketplace: to process orders and payments, deliver your parcels, and provide support. Sellers and riders see only what they need to complete your order, such as your name, phone number and delivery address.</p>
+      <p>Our <Link to="/privacy">Privacy Policy</Link> explains this in full. In short, we use your details only to run the marketplace: to process orders and payments, deliver your parcels, and provide support. Sellers and riders see only what they need to complete your order, such as your name, phone number and delivery address.</p>
 
       <h2 className="h3">11. Changes and contact</h2>
       <p>We may update these terms and will show the date above. Questions? <Link to="/support">Contact support</Link>.</p>

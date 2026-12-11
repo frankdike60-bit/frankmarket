@@ -433,3 +433,21 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .svc small { color: var(--muted); }
 .svc .hc-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #e3efe9; color: var(--green); }
 @media (min-width: 768px) { .services-row { grid-template-columns: repeat(3, 1fr); } .services { margin-top: -30px; } }
+
+/* How it works, reviews */
+.how-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.how-step { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 0 4px 14px rgba(15,30,23,.05); }
+.how-step p { margin: 4px 0 0; color: var(--muted); font-size: .94rem; line-height: 1.45; }
+.how-num { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; }
+@media (min-width: 768px) { .how-grid { grid-template-columns: repeat(3, 1fr); } }
+.stars { display: inline-flex; gap: 2px; vertical-align: middle; }
+.star { color: #cfd8d3; }
+.star.on { color: #f5a524; }
+.star.on svg, .stars .star.on svg { fill: #f5a524; }
+.rating-line { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.star-input { display: flex; gap: 6px; }
+.star-input .star { background: none; border: 0; padding: 4px; cursor: pointer; line-height: 0; }
+.star-input .star:focus-visible { outline: 3px solid #bfe3d4; border-radius: 8px; }
+.review { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+.review p { margin: 6px 0 0; }
+.review-form { margin-top: 10px; }

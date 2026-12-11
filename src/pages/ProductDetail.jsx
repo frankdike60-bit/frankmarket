@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { RatingLine } from '../components/Reviews.jsx'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
@@ -75,6 +76,7 @@ export default function ProductDetail() {
         <p className="price big-price">{formatMoney(p.price, p.currency)}</p>
         <p className="small">Sold by <Link to={`/store/${p.seller.slug}`}><strong>{p.seller.shop_name}</strong></Link>
           {(p.seller.city || p.seller.state) && <span className="muted"> · {[p.seller.city, p.seller.state].filter(Boolean).join(', ')}</span>}</p>
+        <p><RatingLine sellerId={p.seller.id} /></p>
         {p.description && <p className="desc">{p.description}</p>}
         {p.stock != null && !out && p.stock <= 5 && <p className="small warn">Only {p.stock} left</p>}
         {out ? <span className="badge badge-cancelled">Out of stock</span> : (

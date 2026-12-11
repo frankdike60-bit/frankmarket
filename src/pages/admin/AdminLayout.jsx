@@ -23,6 +23,7 @@ export default function AdminLayout() {
         <NavLink to="/admin/payouts">Rider payouts</NavLink>
         <NavLink to="/admin/complaints">Complaints{nc > 0 && <span className="nav-badge">{nc}</span>}</NavLink>
         <NavLink to="/admin/sellers">Sellers</NavLink>
+        <NavLink to="/admin/reviews">Reviews</NavLink>
         <NavLink to="/admin/requests">Plan requests</NavLink>
         <NavLink to="/admin/plans">Plans</NavLink>
         <NavLink to="/admin/orders">Orders</NavLink>

@@ -60,8 +60,19 @@ export default function Home() {
         <div className="container trust-row">
           <div><Icon name="shield" /><span><strong>Secure payments</strong><small>Card payments by Paystack</small></span></div>
           <div><Icon name="store" /><span><strong>Local sellers</strong><small>Real shops, real products</small></span></div>
-          <div><Icon name="bank" /><span><strong>Bank transfer</strong><small>Pay into the seller’s account</small></span></div>
+          <div><Icon name="bank" /><span><strong>Bank transfer</strong><small>Pay by transfer through Paystack</small></span></div>
           <div><Icon name="box" /><span><strong>Track orders</strong><small>Follow every order online</small></span></div>
+        </div>
+      </section>
+
+      <section className="section how">
+        <div className="container">
+          <h2>How it works</h2>
+          <div className="how-grid">
+            <div className="how-step"><span className="how-num">1</span><div><strong>Choose and order</strong><p>Browse local sellers, add products to your cart and check out with your delivery address.</p></div></div>
+            <div className="how-step"><span className="how-num">2</span><div><strong>Pay securely</strong><p>Pay by card or bank transfer through Paystack. One payment covers the products, delivery and Buyer Protection.</p></div></div>
+            <div className="how-step"><span className="how-num">3</span><div><strong>Delivered to you</strong><p>A BlitzLogistics rider brings it to your door. Give the rider your delivery code only when you have your parcel, then rate the shop.</p></div></div>
+          </div>
         </div>
       </section>
 

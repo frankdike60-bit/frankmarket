@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAsync } from '../lib/useAsync.js'
 import { fetchCategories, fetchShopBySlug, searchProducts } from '../lib/api/catalog.js'
+import { RatingLine, ShopReviews } from '../components/Reviews.jsx'
 import { EmptyState, ErrorBox, Loading, NotConnected, ProductCard } from '../components/ui.jsx'
 
 const PAGE = 24
@@ -62,6 +63,7 @@ export default function Shop() {
             <h1>{shop.data.shop_name}</h1>
             {shop.data.description && <p>{shop.data.description}</p>}
             <p className="small muted">{[shop.data.city, shop.data.state].filter(Boolean).join(', ')}</p>
+            <RatingLine sellerId={shop.data.id} />
           </div>
         ) : <EmptyState title="Shop not found">This shop does not exist or is not open yet.</EmptyState>
       )}
@@ -96,6 +98,8 @@ export default function Shop() {
       {canLoadMore && products.length > 0 && (
         <p className="center-text"><button className="btn btn-outline" onClick={loadMore} disabled={more}>{more ? 'Loading…' : 'Load more'}</button></p>
       )}
+
+      {slug && shop.data && <ShopReviews sellerId={shop.data.id} />}
     </section>
   )
 }

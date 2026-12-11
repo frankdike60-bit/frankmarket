@@ -4,6 +4,8 @@ import { useAsync } from '../lib/useAsync.js'
 import { cancelMyOrder, fetchMyOrders } from '../lib/api/orders.js'
 import { startCardPayment } from '../lib/api/payments.js'
 import { fetchOrderDelivery, fileComplaint, fetchMyComplaints } from '../lib/api/delivery.js'
+import { fetchMyReviews } from '../lib/api/reviews.js'
+import { ReviewForm, Stars } from '../components/Reviews.jsx'
 import OrderTracking from '../components/OrderTracking.jsx'
 import BankDetails from '../components/BankDetails.jsx'
 import { paymentMethodLabel } from '../lib/config.js'
@@ -46,6 +48,7 @@ function ComplaintForm({ order, existing, onDone }) {
 export default function MyOrders() {
   const { data, loading, error, reload } = useAsync(fetchMyOrders, [])
   const complaints = useAsync(() => fetchMyComplaints().catch(() => []), [])
+  const reviews = useAsync(() => fetchMyReviews().catch(() => []), [])
   const [actionError, setActionError] = useState(null)
   const [info, setInfo] = useState({})
   const [busy, setBusy] = useState(null)
@@ -136,6 +139,12 @@ export default function MyOrders() {
             <p className="small muted">Delivery: {o.delivery_name}, {o.delivery_phone}, {o.delivery_address}{o.delivery_state ? `, ${o.delivery_state}` : ''}</p>
             {['assigned', 'accepted', 'picked_up', 'on_the_way', 'delivered'].includes(info[o.id]?.status) || o.status === 'delivered' || o.status === 'shipped'
               ? <ComplaintForm order={o} existing={(complaints.data || []).find((c) => c.order_id === o.id)} onDone={complaints.reload} /> : null}
+            {o.status === 'delivered' && o.payment_status === 'paid' && (() => {
+              const rv = (reviews.data || []).find((r) => r.order_id === o.id)
+              return rv
+                ? <p className="small"><Stars value={rv.rating} size={14} /> Thank you for reviewing {o.seller?.shop_name || 'this shop'}.</p>
+                : <ReviewForm orderId={o.id} shopName={o.seller?.shop_name} onDone={reviews.reload} />
+            })()}
             <div className="actions">
               {o.payment_method === 'card' && o.payment_status === 'unpaid' && o.status === 'pending' && (
                 <>

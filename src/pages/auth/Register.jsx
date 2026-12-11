@@ -98,6 +98,7 @@ export default function Register() {
         <IconField label="Confirm password" icon="lock" type="password" required autoComplete="new-password" value={f.confirm} onChange={set('confirm')} />
         <ErrorBox error={error} />
         <button className="btn btn-primary btn-block btn-lg" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+        <p className="small muted center-text">By creating an account you agree to our <Link to="/terms" target="_blank">Terms &amp; Conditions</Link> and <Link to="/privacy" target="_blank">Privacy Policy</Link>.</p>
       </form>
       <p className="small muted">
         Already have an account? <Link to="/login" state={location.state}>Log in</Link>.
