@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useAsync } from '../lib/useAsync.js'
 import { fetchCategories, searchProducts } from '../lib/api/catalog.js'
 import { Icon, CATEGORY_ICON_NAME } from '../components/Icons.jsx'
+import CategoryShowcase from '../components/CategoryShowcase.jsx'
 import { ProductCard } from '../components/ui.jsx'
 
 const STEPS = [
@@ -79,14 +80,8 @@ export default function Home() {
       <section className="section">
         <div className="container">
           <h2>Shop by category</h2>
-          <div className="category-grid">
-            {categories.map((c) => (
-              <Link to={`/shop?category=${c.slug}`} className="category-card" key={c.slug}>
-                <span className="category-icon"><Icon name={CATEGORY_ICON_NAME[c.slug] || 'tag'} size={26} /></span>
-                <span>{c.name}</span>
-              </Link>
-            ))}
-          </div>
+          <p className="muted small">Swipe to see everything sellers offer on BlitzMarket.</p>
+          <CategoryShowcase categories={categories} />
         </div>
       </section>
 

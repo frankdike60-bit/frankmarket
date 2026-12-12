@@ -490,3 +490,13 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .thumb { position: relative; }
 .mg-badge { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.6); color: #fff; }
 .mg-thumb-blank { display: block; width: 100%; height: 100%; background: #0b3d2e; }
+
+/* Category showcase (home) */
+.cs-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 8px 2px 14px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cs-track::-webkit-scrollbar { display: none; }
+.cs-card { flex: 0 0 150px; scroll-snap-align: start; display: grid; justify-items: center; gap: 6px; padding: 16px 10px 14px; border-radius: 18px; border: 1px solid rgba(10,31,92,.08); box-shadow: var(--shadow-sm); text-decoration: none; color: var(--ink); text-align: center; transition: transform .18s ease, box-shadow .18s ease; }
+.cs-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.cs-art { width: 96px; height: 96px; }
+.cs-name { min-height: 2.4em; display: grid; align-items: center; font-weight: 800; font-size: .95rem; line-height: 1.2; }
+.cs-cta { font-size: .78rem; font-weight: 700; color: var(--green); }
+@media (min-width: 700px) { .cs-card { flex-basis: 180px; } .cs-art { width: 120px; height: 120px; } }
