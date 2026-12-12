@@ -4,8 +4,9 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { useAsync } from '../lib/useAsync.js'
-import { fetchProduct, imageUrl } from '../lib/api/catalog.js'
+import { fetchProduct, fetchProductVideos } from '../lib/api/catalog.js'
 import { formatMoney } from '../lib/format.js'
+import MediaGallery from '../components/MediaGallery.jsx'
 import { EmptyState, ErrorBox, Loading, NotConnected, ProductImage, Success } from '../components/ui.jsx'
 
 export default function ProductDetail() {
@@ -15,12 +16,12 @@ export default function ProductDetail() {
   const navigate = useNavigate()
   const location = useLocation()
   const [qty, setQty] = useState(1)
-  const [pic, setPic] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [added, setAdded] = useState(false)
 
   const { data: p, loading, error: loadError, reload } = useAsync(() => (configured ? fetchProduct(id) : null), [configured, id])
+  const videos = useAsync(() => (configured ? fetchProductVideos(id) : []), [configured, id])
 
   if (!configured) return <NotConnected />
   if (loading && !p) return <Loading />
@@ -56,18 +57,7 @@ export default function ProductDetail() {
   return (
     <section className="container page product-page">
       <div className="gallery">
-        {images.length ? (
-          <img className="product-img big" src={imageUrl(images[Math.min(pic, images.length - 1)].storage_path)} alt={p.name} />
-        ) : <ProductImage path={null} className="big" />}
-        {images.length > 1 && (
-          <div className="thumbs">
-            {images.map((im, i) => (
-              <button key={im.id} className={`thumb ${i === pic ? 'thumb-on' : ''}`} onClick={() => setPic(i)} aria-label={`Photo ${i + 1}`}>
-                <img src={imageUrl(im.storage_path)} alt="" />
-              </button>
-            ))}
-          </div>
-        )}
+        <MediaGallery name={p.name} images={images} videos={videos.data || []} />
       </div>
 
       <div className="product-info">

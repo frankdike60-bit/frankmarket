@@ -451,3 +451,42 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px
 .review { border-top: 1px solid var(--line); padding: 12px 0 4px; }
 .review p { margin: 6px 0 0; }
 .review-form { margin-top: 10px; }
+
+/* Media manager (seller) */
+.media-card { display: grid; gap: 10px; }
+.media-card .between { align-items: center; gap: 8px; }
+.media-card .h3 { display: flex; align-items: center; gap: 6px; margin: 0; }
+.media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.media-grid-video { grid-template-columns: minmax(0, 1fr); }
+.media-item { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.media-item.is-new { border-style: dashed; border-color: var(--green); }
+.media-thumb { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--bg-alt); }
+.media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.main-badge, .new-badge { position: absolute; left: 6px; top: 6px; background: var(--green); color: #fff; font-size: .72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.new-badge { background: var(--accent); color: #3a2800; }
+.new-badge.inline { position: static; display: inline-block; }
+.media-player { width: 100%; max-height: 320px; border-radius: 10px; background: #000; display: block; }
+.media-actions { display: flex; flex-wrap: wrap; gap: 2px; }
+.media-actions .link-btn { padding: 6px 8px; }
+.media-actions .danger, .link-btn.danger { color: #c0392b; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-status { display: grid; gap: 4px; }
+.up-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.up-bar span { display: block; height: 100%; background: var(--green); transition: width .15s linear; }
+.up-bar span.bad { background: #c0392b; width: 100% !important; }
+
+/* Customer gallery */
+.mg-stage { position: relative; border-radius: var(--radius); overflow: hidden; background: var(--bg-alt); touch-action: pan-y; }
+.mg-video { width: 100%; aspect-ratio: 1 / 1; background: #000; display: block; object-fit: contain; }
+.mg-facade { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #000; cursor: pointer; }
+.mg-noposter { background: linear-gradient(135deg, #0b3d2e, #000); }
+.mg-play { position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.6); color: #fff; border: 2px solid #fff; }
+.mg-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 12px 10px; color: #fff; font-weight: 700; text-align: left; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+.mg-fail { aspect-ratio: 1 / 1; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; }
+.mg-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); font-size: 1.5rem; line-height: 1; cursor: pointer; box-shadow: var(--shadow-sm); display: none; }
+.mg-prev { left: 8px; } .mg-next { right: 8px; }
+@media (hover: hover) { .mg-arrow { display: block; } }
+.mg-count { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.6); color: #fff; font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; pointer-events: none; }
+.thumb { position: relative; }
+.mg-badge { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.6); color: #fff; }
+.mg-thumb-blank { display: block; width: 100%; height: 100%; background: #0b3d2e; }
