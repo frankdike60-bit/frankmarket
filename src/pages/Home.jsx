@@ -57,15 +57,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="trust">
-        <div className="container trust-row">
-          <div><Icon name="shield" /><span><strong>Secure payments</strong><small>Card payments by Paystack</small></span></div>
-          <div><Icon name="store" /><span><strong>Local sellers</strong><small>Real shops, real products</small></span></div>
-          <div><Icon name="bank" /><span><strong>Bank transfer</strong><small>Pay by transfer through Paystack</small></span></div>
-          <div><Icon name="box" /><span><strong>Track orders</strong><small>Follow every order online</small></span></div>
-        </div>
-      </section>
-
       <section className="section how">
         <div className="container">
           <h2>How it works</h2>
