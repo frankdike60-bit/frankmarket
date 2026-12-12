@@ -8,12 +8,6 @@ import { Icon, CATEGORY_ICON_NAME } from '../components/Icons.jsx'
 import CategoryShowcase from '../components/CategoryShowcase.jsx'
 import { ProductCard } from '../components/ui.jsx'
 
-const STEPS = [
-  { n: '1', title: 'Find what you need', text: 'Browse categories or search products from sellers on BlitzMarket.' },
-  { n: '2', title: 'Add to cart', text: 'Collect items from a shop and review your order before you pay.' },
-  { n: '3', title: 'Pay securely and track it', text: 'Pay by card or bank transfer, then follow your order from your account.' },
-]
-
 const SELLER_POINTS = [
   'Your own shop page with your products and prices',
   'Orders and card payments arrive in your dashboard',
@@ -57,17 +51,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section how">
-        <div className="container">
-          <h2>How it works</h2>
-          <div className="how-grid">
-            <div className="how-step"><span className="how-num">1</span><div><strong>Choose and order</strong><p>Browse local sellers, add products to your cart and check out with your delivery address.</p></div></div>
-            <div className="how-step"><span className="how-num">2</span><div><strong>Pay securely</strong><p>Pay by card or bank transfer through Paystack. One payment covers the products, delivery and Buyer Protection.</p></div></div>
-            <div className="how-step"><span className="how-num">3</span><div><strong>Delivered to you</strong><p>A BlitzLogistics rider brings it to your door. Give the rider your delivery code only when you have your parcel, then rate the shop.</p></div></div>
-          </div>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <h2>Shop by category</h2>
@@ -87,17 +70,13 @@ export default function Home() {
         </section>
       )}
 
-      <section className="section alt">
+      <section className="section how">
         <div className="container">
           <h2>How it works</h2>
-          <div className="steps">
-            {STEPS.map((s) => (
-              <div className="step" key={s.n}>
-                <span className="step-n">{s.n}</span>
-                <h3>{s.title}</h3>
-                <p className="muted">{s.text}</p>
-              </div>
-            ))}
+          <div className="how-grid">
+            <div className="how-step"><span className="how-num">1</span><div><strong>Choose and order</strong><p>Browse local sellers, add products to your cart and check out with your delivery address.</p></div></div>
+            <div className="how-step"><span className="how-num">2</span><div><strong>Pay securely</strong><p>Pay by card or bank transfer through Paystack. One payment covers the products, delivery and Buyer Protection.</p></div></div>
+            <div className="how-step"><span className="how-num">3</span><div><strong>Delivered to you</strong><p>A BlitzLogistics rider brings it to your door. Give the rider your delivery code only when you have your parcel, then rate the shop.</p></div></div>
           </div>
         </div>
       </section>
